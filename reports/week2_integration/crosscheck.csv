@@ -1,0 +1,5 @@
+"check","pass"
+"선정 흐름 인원 = #16 selection_flow.csv",TRUE
+"비만 유형 × Y 비가중 인원 = #18",TRUE
+"나이·성별·소득·교육 셀 = #19 table1_basic.csv",TRUE
+"생활습관 비가중 n·가중 % = #20 lifestyle_by_dm_stage_weighted.csv",TRUE
