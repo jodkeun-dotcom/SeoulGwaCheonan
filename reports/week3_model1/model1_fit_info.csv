@@ -1,0 +1,8 @@
+"item","value"
+"n_unweighted",3968
+"design_df",161
+"cut1_normal|prediabetes",2.204
+"cut2_prediabetes|diabetes",4.172
+"obesity_type_wald_F",73.69
+"obesity_type_wald_df1",3
+"obesity_type_wald_p",4.771e-30
