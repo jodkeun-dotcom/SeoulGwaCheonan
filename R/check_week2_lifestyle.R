@@ -62,9 +62,10 @@ missing_by_variable <- data.frame(variable = colnames(mc), n_missing = colSums(m
   pct_of_candidate = round(100 * colSums(mc) / n_cand, 2), row.names = NULL)
 missing_count <- data.frame(n_missing_lifestyle = 0:4,
   n = as.integer(table(factor(rowSums(mc), levels = 0:4))))
-overlap <- crossprod(mc * 1L)     # 대각선 = 변수별 결측, 나머지 = 두 변수 동시 결측
-missing_overlap <- data.frame(variable = rownames(overlap),
-  apply(overlap, 2, mask), row.names = NULL, check.names = FALSE)
+# 두 변수 동시 결측표는 공개하지 않는다. 흡연·음주처럼 거의 겹치는 쌍은 변수별 결측과 빼기만 해도
+# 한 변수만 결측인 1~4명이 계산되고, 그 칸을 가려도 결측 개수별 인원으로 다시 계산되기 때문이다.
+# 공개하는 표(변수별 결측, 결측 개수별 인원)의 모든 칸은 0명이거나 5명 이상인지 확인한다.
+stopifnot(!any(missing_by_variable$n_missing %in% 1:4), !any(missing_count$n %in% 1:4))
 n_lifestyle_excluded <- sum(rowSums(mc) > 0)
 stopifnot(n_lifestyle_excluded == flow$n_excluded[flow$step == 4],
           sum(missing_count$n) == n_cand, missing_count$n[1] == 3982)
@@ -153,7 +154,6 @@ dir.create(out, recursive = TRUE, showWarnings = FALSE)
 save_csv <- function(x, f) write.csv(x, file.path(out, f), row.names = FALSE, fileEncoding = "UTF-8")
 save_csv(missing_by_variable, "missing_by_variable.csv")
 save_csv(missing_count, "missing_count.csv")
-save_csv(missing_overlap, "missing_overlap.csv")
 save_csv(pa_missing, "pa_missing_by_group.csv")
 save_csv(pa_missing_test, "pa_missing_test.csv")
 save_csv(by_stage, "lifestyle_by_dm_stage_weighted.csv")
@@ -180,25 +180,25 @@ report <- c(
   "**아래 분포와 검정은 나이·성별 등을 보정하지 않은 기술통계다. 당뇨병 단계와의 차이를 생활습관의 효과로 해석하지 않는다.**", "",
   "## 검증", "",
   "- 공통 함수의 dm_fh·smk3·pa_aerobic·dr_month는 PR #10 점검 스크립트의 값과 원자료 전체 행에서 모두 같다. 행은 지우지 않는다.",
-  "- 기준 범주(각 factor의 첫 범주): 가족력 없음 / 신체활동 실천 / 비흡연 / 월간음주 아님(세은 PR #18 제안).",
+  "- 각 factor의 첫 범주는 가족력 없음 / 신체활동 실천 / 비흡연 / 월간음주 아님이다. 세은 PR #18의 기준 범주 제안을 따른 것이며, 회귀 기준 범주의 팀 전체 확정은 아직 아니다. 확정되면 변수정의서에 반영하고 이 순서를 다시 확인한다.",
   "- 19세 이상 인원이 1주차와 같다: smk3 비흡연 3,778 / 과거 1,245 / 현재 792 / 결측 218, dm_fh 없음 3,601 / 있음 1,767 / 모름 224 / 결측 441.",
   paste0("- PR #16 선정 흐름표의 후보 4,488명 → 생활습관 유효 3,982명 → 공통표본 3,968명과 같고, 공통표본 표지가 PR #16 코드와 전원 일치한다."), "",
   "## 1. 생활습관 결측과 제외 인원(후보 4,488명)", "",
   "변수별 결측(겹침 포함, 합계는 제외 인원이 아님):", "", md_table(missing_by_variable), "",
   "결측 개수별 인원:", "", md_table(missing_count), "",
-  "두 변수 동시 결측(대각선은 변수별 결측):", "", md_table(missing_overlap), "",
+  "두 변수 동시 결측표는 공개하지 않는다. 흡연·음주처럼 결측이 거의 겹치는 쌍은 변수별 결측 인원과 빼기만 해도 한 변수만 결측인 5명 미만 인원이 계산되고, 그 칸을 가려도 결측 개수별 인원으로 다시 계산되기 때문이다. 공개한 두 표의 칸은 모두 5명 이상이다.", "",
   paste0("- 생활습관 4변수 중 하나라도 결측인 사람은 ", fmt(n_lifestyle_excluded), "명으로, PR #16 흐름표의 '가족력·신체활동·흡연·음주 중 NA 제외' ",
     fmt(flow$n_excluded[flow$step == 4]), "명과 같다."),
-  paste0("- 결측이 가장 많은 변수는 신체활동(", missing_by_variable$n_missing[2], "명, ", missing_by_variable$pct_of_candidate[2], "%)이다. 흡연과 음주 결측은 대부분 함께 나타난다."), "",
+  paste0("- 결측이 가장 많은 변수는 신체활동(", missing_by_variable$n_missing[2], "명, ", missing_by_variable$pct_of_candidate[2], "%)이다. 흡연과 음주 결측은 상당 부분 같은 사람에게서 나타난다."), "",
   "## 2. 신체활동 결측 점검(후보 4,488명)", "",
   "n_unweighted·n_missing은 비가중 인원, weighted_missing_pct는 각 집단 안에서 pa_aerobic이 결측인 가중 비율이다. 95% 신뢰구간은 로짓 변환(svyciprop)으로 구했다.", "",
   md_table(pa_missing), "", md_table(pa_missing_test), "",
-  paste0("- 연령대: 결측 비율은 ", top_age, "에서 가장 높다(", pa_age$weighted_missing_pct[pa_age$category == top_age], "%). ",
+  paste0("- 연령대: 관찰된 결측 비율은 ", top_age, "에서 가장 높았다(", pa_age$weighted_missing_pct[pa_age$category == top_age], "%). ",
     "나머지 연령대는 ", min(pa_age$weighted_missing_pct[pa_age$category != top_age]), "~",
-    max(pa_age$weighted_missing_pct[pa_age$category != top_age]), "%다. 연령대와의 관련성 ", p_txt(test_age$p.value), "."),
+    max(pa_age$weighted_missing_pct[pa_age$category != top_age]), "%다. 연령대 전체의 결측률 차이 검정은 ", p_txt(test_age$p.value), "이다. 이 검정은 여섯 연령대 전체를 한 번에 비교한 것으로, 80세 이상과 특정 연령대를 하나씩 비교한 결과가 아니며 결측 원인을 확정하지 않는다."),
   paste0("- 당뇨병 단계: 정상 ", pa_stage$weighted_missing_pct[1], "%, 전단계 ", pa_stage$weighted_missing_pct[2], "%, 당뇨병 ",
-    pa_stage$weighted_missing_pct[3], "%. 당뇨병 단계와의 관련성 ", p_txt(test_stage$p.value), "."),
-  "- 검정은 복합표본 Rao-Scott 보정 카이제곱이며 결측 패턴 점검용이다. 결측 처리 방식(완전사례)은 이 결과를 보고 바꾸지 않고, 결과는 한계에 기록한다.", "",
+    pa_stage$weighted_missing_pct[3], "%. 당뇨병 단계와의 관련성 검정은 ", p_txt(test_stage$p.value), "이다. 차이가 뚜렷하지 않다는 뜻이며, 결측에 따른 편향이 없다는 뜻은 아니다."),
+  "- 검정은 복합표본 Rao-Scott 보정 카이제곱이며 결측 패턴 점검용이다. 주 분석은 완전사례를 유지하고 이 결과를 보고 바꾸지 않는다. 한계 기록 외에 추가 확인 분석(민감도 분석)을 할지는 팀 합의로 정한다.", "",
   "## 3. 당뇨병 단계별 생활습관 분포(공통표본 3,968명)", "",
   paste0("당뇨병 단계별 비가중 인원: 정상 ", fmt(stage_n[1]), " / 전단계 ", fmt(stage_n[2]), " / 당뇨병 ", fmt(stage_n[3]), "명."),
   "weighted_pct는 각 당뇨병 단계 안에서 해당 범주가 차지하는 가중 비율(열 %)이다. 95% 신뢰구간은 로짓 변환(svyciprop)으로 구했다.", "",
@@ -212,5 +212,5 @@ report <- c(
   "PR #16의 `R/check_age35_sample.R`를 내부에서 불러오므로 기존 생활습관 보고서와 선정 흐름표도 같은 내용으로 다시 쓰인다.")
 writeLines(report, file.path(out, "README.md"), useBytes = TRUE)
 cat("완료: ", out, "\n", sep = "")
-print(missing_by_variable); print(missing_count); print(missing_overlap)
+print(missing_by_variable); print(missing_count)
 print(pa_missing); print(pa_missing_test); print(by_stage); print(stage_test)
