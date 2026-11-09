@@ -9,6 +9,11 @@ for (p in c("survey", "haven")) {
   if (!requireNamespace(p, quietly = TRUE)) stop("먼저 source('setup.R')을 실행해 주세요.")
 }
 
+# 전체 점검을 함수 안에서 실행해, 정상 종료·오류 모두 survey 옵션이 원래 값으로 복구되게 한다.
+run_week2_check <- function() {
+old_opt <- options(survey.lonely.psu = "fail", survey.adjust.domain.lonely = FALSE)
+on.exit(options(old_opt), add = TRUE)
+
 # 1. 공통표본 표지: PR #16의 선정 코드를 그대로 재사용한다 --------------------------
 sample_env <- new.env(parent = globalenv())
 invisible(capture.output(
@@ -39,8 +44,6 @@ stopifnot(sum(unweighted$total) == sum(idx), all(unweighted[, 2:4] >= 5))
 # 4. 복합표본 가중 비율 -------------------------------------------------------------------
 # 전체 자료로 설계를 만든 뒤 subset()으로 공통표본을 고른다(PR #9, #16 원칙).
 source("R/make_survey_design.R", encoding = "UTF-8")
-old_opt <- options(survey.lonely.psu = "fail", survey.adjust.domain.lonely = FALSE)
-on.exit(options(old_opt), add = TRUE)
 design_data <- d
 design_data$dm_stage_cat <- factor(as.character(v$dm_stage), levels = dm_stage_levels)
 design_data$obesity_type <- v$obesity_type
@@ -132,10 +135,11 @@ md_table <- function(x) {
 reference_proposal <- data.frame(
   variable = c("dm_stage", "obesity_type", "sex", "dm_fh", "pa_aerobic", "smk3",
                "dr_month", "ho_incm", "edu"),
-  proposed_reference = c("정상(누적오즈: 더 높은 단계 대 낮은 단계)",
+  proposed_reference = c("순서 정상 < 당뇨병 전단계 < 당뇨병 (순서형: 기준 범주 없음)",
     "BMI 비만 아님·복부비만 아님", "남자", "없음", "실천", "비흡연",
     "월1회미만(0)", "상", "대졸 이상"),
-  reason = c("단계가 높아질 오즈를 OR > 1로 해석", "두 기준 모두 비만이 아닌 집단과 비교(#17 제안)",
+  reason = c(paste("순서형 로지스틱은 단일 기준 범주와 비교하지 않고, 각 절단점에서 더 높은 단계(전단계 이상, 당뇨병)에 속할 누적오즈를 해석한다(OR > 1이면 더 높은 단계 쪽).",
+                   "다항 로지스틱으로 전환할 때만 정상을 기준 범주로 두고 전단계·당뇨병을 각각 정상과 비교한다."), "두 기준 모두 비만이 아닌 집단과 비교(#17 제안)",
     "공식 코드 1", "가족력 없는 집단 기준", "권장 행동 실천 집단 기준", "노출 없는 집단 기준",
     "음주 노출 낮은 집단 기준", "사회경제 수준이 가장 높은 집단 기준(인원 최다)",
     "교육 수준이 가장 높은 집단 기준(인원 최다)"))
@@ -157,14 +161,15 @@ report <- c(
   "## 4. 희소 집단 점검", "",
   "회귀 전 운영 기준(팀 제안, 공식 기준 아님): 비가중 n < 30, RSE ≥ 30%, 95% 신뢰구간 폭 ≥ 30%p 중 하나라도 해당하면 '주의'로 표시한다.",
   paste0("- 결과: 12개 칸 중 '주의' ", n_flag, "개.",
-    if (n_flag == 0) " 범주 통합 없이 4×3 구성을 그대로 사용할 수 있다." else " 표시된 칸의 통합 여부를 회귀 결과를 보기 전에 팀이 결정해야 한다."),
+    if (n_flag == 0) " 이 기술 점검 기준에서는 범주 통합 없이 4×3 구성을 유지할 수 있다." else " 표시된 칸의 통합 여부를 회귀 결과를 보기 전에 팀이 결정해야 한다."),
+  "- 이 점검은 2차원 표의 희소성만 본다. '주의' 0개가 다변수 모형의 희소성·수렴·비례오즈 가정 충족을 뜻하지는 않으며, 이는 3주차 모형 단계에서 별도로 점검한다.",
   paste0("- 가장 작은 칸은 '", unweighted$obesity_type[which.min(apply(unweighted[, 2:4], 1, min))],
     "' 집단의 ", c("정상", "당뇨병 전단계", "당뇨병")[which.min(unlist(unweighted[which.min(apply(unweighted[, 2:4], 1, min)), 2:4]))],
     " ", min(unweighted[, 2:4]), "명이다."), "",
   "## 5. 공통표본 포함·제외 집단 비교", "",
   "후보(35세 이상·Y·비만 유형 유효) 중 공변량 NA로 제외된 사람과 포함된 사람의 분포를 비교했다. 완전사례 분석의 결측 편향 점검용이며 인과적 해석을 하지 않는다.", "",
   md_table(compare), "", md_table(assoc), "",
-  "검정은 복합표본 Rao-Scott 보정 카이제곱이다. 제외 집단의 분포가 다르면 한계에 기록하고, 결측 처리 방식을 결과를 보고 바꾸지 않는다.", "",
+  "검정은 복합표본 Rao-Scott 보정 카이제곱이다. 기술적 점검이며, p값이 크다는 것이 결측 편향이 없다는 근거는 아니다(두 변수만 비교했고 검정력도 제한적이다). 제외 집단의 분포가 다르면 한계에 기록하고, 결측 처리 방식을 결과를 보고 바꾸지 않는다.", "",
   "## 6. 회귀 전 고정이 필요한 기준 범주(제안)", "",
   "최종 변수정의서(#17)에는 비만 유형 기준 집단만 제안돼 있다. 나머지도 모형 적합 전에 고정하도록 아래 안을 제안한다. 팀 합의 후 변수정의서에 반영한다.", "",
   md_table(reference_proposal), "",
@@ -173,3 +178,7 @@ report <- c(
 writeLines(report, file.path(out, "README.md"), useBytes = TRUE)
 cat("완료: ", out, " (주의 칸 ", n_flag, "개)\n", sep = "")
 print(unweighted); print(row_pct); print(assoc)
+invisible(list(unweighted = unweighted, row_pct = row_pct, overall = overall,
+               compare = compare, assoc = assoc))
+}
+week2_y_obesity <- run_week2_check()
