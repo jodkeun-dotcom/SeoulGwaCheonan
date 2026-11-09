@@ -146,11 +146,11 @@ smoking_crosstab <- mask_small(smoking_crosstab)
 fh_parents_crosstab <- mask_small(fh_parents_crosstab)
 fh_sibling_crosstab <- mask_small(fh_sibling_crosstab)
 
-# 결측 겹침: 흡연 결측은 sm_presnt 결측(BS1_1 모름·무응답 포함)입니다.
+# 결측 표지: 흡연 결측은 sm_presnt 결측(BS1_1 모름·무응답 포함)입니다.
 miss <- data.frame(dm_fh = is.na(dm_fh), pa_aerobic = is.na(raw$pa_aerobic),
                    smk3 = is.na(smk3), dr_month = is.na(raw$dr_month))
-overlap <- crossprod(as.matrix(miss[adult, ]))
-missing_overlap <- data.frame(variable = rownames(overlap), overlap, row.names = NULL)
+# 두 변수 동시 결측표는 공개하지 않습니다. 흡연·음주처럼 결측이 거의 겹치는 쌍은 변수별 결측과 빼기만 해도
+# 한 변수만 결측인 1~4명이 계산되고, 그 칸을 가려도 결측 개수별 인원으로 다시 계산되기 때문입니다.
 
 base_ok <- adult & Reduce(`&`, lapply(base_cols, function(x) !is.na(x)))
 n_miss <- rowSums(miss)
@@ -241,7 +241,7 @@ scope_diff <- function(tab, keys, cols) {
   m <- merge(tab[tab$scope == "all", ], tab[tab$scope == "age_19plus_reference", ], by = keys)
   unlist(lapply(cols, function(k) m[[paste0(k, ".x")]] - m[[paste0(k, ".y")]]))
 }
-published_counts <- list(audit[, count_cols], frequencies$n, missing_overlap[, -1], missing_count$n,
+published_counts <- list(audit[, count_cols], frequencies$n, missing_count$n,
   additional_exclusion$n, guide_discrepancies$n, exclusion_by_age[, -c(1, 5)],
   exclusion_by_cell[, c("n_candidate", "n_complete", "n_excluded")],
   scope_diff(frequencies, c("variable", "code"), "n"), scope_diff(audit, "variable", count_cols))
@@ -258,7 +258,7 @@ save_csv(smoking_crosstab, "crosstab_smoking.csv")
 save_csv(fh_parents_crosstab, "crosstab_family_history_parents.csv")
 save_csv(fh_sibling_crosstab, "crosstab_family_history_sibling.csv")
 unlink(file.path(out, "crosstab_family_history.csv"))
-save_csv(missing_overlap, "missing_overlap.csv")
+unlink(file.path(out, "missing_overlap.csv"))
 save_csv(missing_count, "missing_count.csv")
 save_csv(additional_exclusion, "additional_exclusion.csv")
 save_csv(exclusion_by_age, "exclusion_by_age_scenario.csv")
@@ -310,9 +310,8 @@ report <- c(
   "부(HE_DMfh1) × 모(HE_DMfh2):", "", md_table(fh_parents_crosstab), "",
   "형제자매(HE_DMfh3) × 합친 값(dm_fh):", "", md_table(fh_sibling_crosstab), "",
   "## 결측 겹침(19세 이상)", "",
-  "대각선은 변수별 결측 수, 나머지는 두 변수가 함께 결측인 인원이다.", "",
-  md_table(missing_overlap), "",
-  "흡연·음주 결측은 거의 같은 사람으로, 건강설문 미응답으로 보인다.", "",
+  "두 변수 동시 결측표는 공개하지 않는다. 흡연·음주처럼 결측이 거의 겹치는 쌍은 변수별 결측 인원과 빼기만 해도 한 변수만 결측인 5명 미만 인원이 계산되고, 그 칸을 가려도 결측 개수별 인원으로 다시 계산되기 때문이다(PR #20 리뷰 반영).",
+  "흡연·음주 결측은 상당 부분 같은 사람에게서 나타나며, 건강설문 미응답으로 보인다.", "",
   "## 결측 개수별 인원", "", md_table(missing_count), "",
   "## 생활습관 변수로 인한 추가 제외", "",
   "분석대상 기준(PR #11: 19세 이상 → Y 결측 제외 → 비만 유형 결측 제외)에 맞는 분석대상 후보로 계산했다.",
