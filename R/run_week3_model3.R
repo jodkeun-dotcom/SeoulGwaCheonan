@@ -206,7 +206,7 @@ run_week3_model3 <- function(zip_path = NULL, out_dir = "reports/week3_model3/lo
   write(data.frame(variable = names(expected_refs), reference = unname(expected_refs)), "references.csv")
   write(data.frame(package = required, version = vapply(required, function(x) as.character(packageVersion(x)), "")),
     "package_versions.csv")
-  writeLines(capture.output(sessionInfo()), file.path(out_dir, "session_info.txt"))
+  writeLines(trimws(capture.output(sessionInfo()), which = "right"), file.path(out_dir, "session_info.txt"))
   capture(plot_week3_probabilities(probs, file.path(out_dir, "predicted_probabilities.png")))
   writeLines(if (length(warnings)) unique(warnings) else "No warnings captured.", file.path(out_dir, "warnings.txt"))
   message("3주차 조은 분석 완료: 공통표본 3,968명. 최종 모형은 공동 검토 필요. 저장 위치: ", out_dir)
