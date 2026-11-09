@@ -1,0 +1,8 @@
+"variable","category","n_unweighted","weighted_pct","se_pct"
+"obesity_type","BMI 비만 아님·복부비만 아님",2173,53.9,0.89
+"obesity_type","BMI 비만 아님·복부비만",298,7,0.48
+"obesity_type","BMI 비만·복부비만 아님",285,7.7,0.48
+"obesity_type","BMI 비만·복부비만",1212,31.4,0.75
+"dm_stage","정상",1699,45.5,1.09
+"dm_stage","당뇨병 전단계",1494,36.4,0.98
+"dm_stage","당뇨병",775,18.1,0.72

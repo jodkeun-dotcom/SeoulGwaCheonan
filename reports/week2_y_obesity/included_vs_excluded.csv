@@ -1,0 +1,15 @@
+"variable","group","category","n_unweighted","weighted_pct"
+"obesity_type","포함(완전사례)","BMI 비만 아님·복부비만 아님",2173,53.9
+"obesity_type","포함(완전사례)","BMI 비만 아님·복부비만",298,7
+"obesity_type","포함(완전사례)","BMI 비만·복부비만 아님",285,7.7
+"obesity_type","포함(완전사례)","BMI 비만·복부비만",1212,31.4
+"obesity_type","제외(공변량 NA)","BMI 비만 아님·복부비만 아님",296,55.2
+"obesity_type","제외(공변량 NA)","BMI 비만 아님·복부비만",43,7.9
+"obesity_type","제외(공변량 NA)","BMI 비만·복부비만 아님",36,6.6
+"obesity_type","제외(공변량 NA)","BMI 비만·복부비만",145,30.3
+"dm_stage_cat","포함(완전사례)","정상",1699,45.5
+"dm_stage_cat","포함(완전사례)","당뇨병 전단계",1494,36.4
+"dm_stage_cat","포함(완전사례)","당뇨병",775,18.1
+"dm_stage_cat","제외(공변량 NA)","정상",204,41.5
+"dm_stage_cat","제외(공변량 NA)","당뇨병 전단계",195,38.1
+"dm_stage_cat","제외(공변량 NA)","당뇨병",121,20.4
