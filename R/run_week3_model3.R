@@ -1,5 +1,6 @@
 # 조은 3주차: 같은 완전사례로 모형 2 재현·모형 3 분석.
-# 팀원의 모형 2 결과 검토를 대신하지 않으며 최종 모형 선택은 공동 검토 사항이다.
+# 2026-11-09 사용자 결정: 순서형을 주 분석으로 유지하고 다항은 보조 비교로 남긴다.
+# 비례오즈 진단의 위반 신호는 그대로 보고하며 팀원의 모형 2 검토를 대신하지 않는다.
 if (dir.exists(".Rlib")) .libPaths(c(normalizePath(".Rlib"), .libPaths()))
 source("R/read_knhanes_2024.R", encoding = "UTF-8")
 source("R/make_analysis_data.R", encoding = "UTF-8")
@@ -85,10 +86,13 @@ run_week3_model3 <- function(zip_path = NULL, out_dir = "reports/week3_model3/lo
     joint_multi(multinomial3, "^ho_incm", "multinomial3: income adjusted for education"),
     joint_multi(multinomial3, "^edu", "multinomial3: education adjusted for income"))
   ordinal_obesity <- survey::regTermTest(ordinal3, ~obesity_type, method = "Wald")
-  hypotheses <- rbind(data.frame(test = "primary candidate: ordinal obesity overall",
+  ordinal_secondary <- joint_multi(ordinal3, "^obesity_typeBMI 비만 아님·복부비만 아님$",
+    "secondary: ordinal neither vs waist only")
+  hypotheses <- rbind(data.frame(test = "primary: ordinal obesity overall",
       F = as.numeric(ordinal_obesity$Ftest), numerator_df = ordinal_obesity$df,
       denominator_df = ordinal_obesity$ddf, p = ordinal_obesity$p),
-    joint_multi(multinomial3, "^obesity_type", "primary candidate: multinomial obesity overall"),
+    ordinal_secondary,
+    joint_multi(multinomial3, "^obesity_type", "supplementary: multinomial obesity overall"),
     joint_multi(multinomial3, "^obesity_typeBMI 비만 아님·복부비만 아님:",
       "secondary: neither vs waist only, two outcomes jointly"))
   # 개별 전단계/당뇨병 비교는 같은 추가 질문의 두 검정이므로 Holm 보정도 제시한다.
@@ -96,6 +100,11 @@ run_week3_model3 <- function(zip_path = NULL, out_dir = "reports/week3_model3/lo
     grepl("^obesity_typeBMI 비만 아님·복부비만 아님:", ors$coefficient), ]
   stopifnot(nrow(pairwise) == 2L)
   pairwise$p_holm_two_outcomes <- p.adjust(pairwise$p, method = "holm")
+  ordinal_pairwise <- ors[ors$model == "ordinal3" &
+    ors$coefficient == "obesity_typeBMI 비만 아님·복부비만 아님", ]
+  stopifnot(nrow(ordinal_pairwise) == 1L)
+  ordinal_pairwise$p_holm_two_outcomes <- NA_real_ # 순서형은 공통 계수 1개다.
+  pairwise <- rbind(ordinal_pairwise, pairwise)
 
   # 동일인에게 두 누적 이분형 응답을 만들고 같은 원설계 PSU 안에 둔다.
   # 경계별 기울기 차이를 설계 기반 공동 Wald 검정. 일반 Brant 검정이 아니다.
@@ -195,6 +204,7 @@ run_week3_model3 <- function(zip_path = NULL, out_dir = "reports/week3_model3/lo
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
   write <- function(x, name) write.csv(x, file.path(out_dir, name), row.names = FALSE, fileEncoding = "UTF-8")
   write(ors, "odds_ratios.csv"); write(comparison, "model_comparison.csv")
+  write(ors[ors$model %in% c("ordinal2", "ordinal3", "ordinal_age"), ], "primary_ordinal_odds_ratios.csv")
   write(hypotheses, "hypothesis_tests.csv"); write(pairwise, "secondary_pairwise.csv")
   write(po, "proportional_odds_diagnostic.csv"); write(probs, "standardized_probabilities.csv")
   write(diagnostics, "diagnostics.csv")
@@ -209,7 +219,7 @@ run_week3_model3 <- function(zip_path = NULL, out_dir = "reports/week3_model3/lo
   writeLines(trimws(capture.output(sessionInfo()), which = "right"), file.path(out_dir, "session_info.txt"))
   capture(plot_week3_probabilities(probs, file.path(out_dir, "predicted_probabilities.png")))
   writeLines(if (length(warnings)) unique(warnings) else "No warnings captured.", file.path(out_dir, "warnings.txt"))
-  message("3주차 조은 분석 완료: 공통표본 3,968명. 최종 모형은 공동 검토 필요. 저장 위치: ", out_dir)
+  message("3주차 조은 분석 완료: 순서형 주 분석·공통표본 3,968명. 비례오즈 위반 신호는 한계에 보고. 저장 위치: ", out_dir)
   invisible(list(models = fits, comparison = comparison, po = po, probabilities = probs,
     diagnostics = diagnostics, design = design, age_merged = merge_young))
 }
@@ -221,7 +231,7 @@ plot_week3_probabilities <- function(probs, path) {
   par(mfrow = c(1, 3), mar = c(6.5, 4.3, 3.2, 1), oma = c(1.5, 0, 3, 0), las = 1)
   groups <- c("BMI 비만 아님·복부비만 아님", "BMI 비만·복부비만 아님",
     "BMI 비만 아님·복부비만", "BMI 비만·복부비만")
-  p <- probs[probs$model == "multinomial3", ]
+  p <- probs[probs$model == "ordinal3", ]
   for (i in 1:3) {
     d <- p[p$stage == unique(p$stage)[i], ]; d <- d[match(groups, d$obesity_type), ]
     plot(1:4, d$probability, ylim = c(0, .65), xlim = c(.6, 4.4), xaxt = "n", pch = 19,
@@ -231,6 +241,6 @@ plot_week3_probabilities <- function(probs, path) {
     text(1:4, d$upper + .035, sprintf("%.1f%%", 100 * d$probability), cex = .8)
     grid(NA, NULL, col = "#e5e7eb")
   }
-  mtext("Model 3: survey-weighted standardized probabilities (review draft)", outer = TRUE, side = 3, line = 1, cex = 1.05)
+  mtext("Ordinal model 3: standardized probabilities (PO assumption flagged)", outer = TRUE, side = 3, line = 1, cex = 1.05)
   mtext("95% delta CI; observed covariate distribution fixed. Not a future incidence estimate.", outer = TRUE, side = 1, line = .2, cex = .7)
 }

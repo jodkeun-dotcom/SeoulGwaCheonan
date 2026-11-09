@@ -2,7 +2,7 @@
 
 ## 3주차 조은: 모형 3 검토 초안
 
-[가설 정의](docs/week3_hypotheses.md)와 [분석 보고서](reports/week3_model3/README.md)를 먼저 확인한다. 가설은 일부 예비 결과 확인 후 문서화했으며, 최종 모형 선택은 공동 검토 사항이다.
+[가설 정의](docs/week3_hypotheses.md), [비례오즈 가정](docs/proportional_odds_assumption.md), [분석 보고서](reports/week3_model3/README.md)를 먼저 확인한다. 2026-11-09 조은 요청으로 순서형을 주 분석, 다항을 보조 비교로 정했다. 가설은 예비 결과 확인 후 문서화했고, 전체 비례오즈 위반 신호와 해석 한계는 유지한다.
 
 ```r
 source("setup_week3.R", encoding = "UTF-8")

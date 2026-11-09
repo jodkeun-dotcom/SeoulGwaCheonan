@@ -1,4 +1,5 @@
 "test","F","numerator_df","denominator_df","p"
-"primary candidate: ordinal obesity overall",67.7709373997833,3,144,2.18468163161224e-27
-"primary candidate: multinomial obesity overall",34.1726121559013,6,127,2.57457071401723e-24
+"primary: ordinal obesity overall",67.7709373997833,3,144,2.18468163161224e-27
+"secondary: ordinal neither vs waist only",35.4876573156901,1,144,1.88041818900833e-08
+"supplementary: multinomial obesity overall",34.1726121559013,6,127,2.57457071401723e-24
 "secondary: neither vs waist only, two outcomes jointly",20.2910808130266,2,127,2.25461161474351e-08

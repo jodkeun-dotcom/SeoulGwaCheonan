@@ -17,7 +17,8 @@ local({
   snapshot <- "reports/week3_model3"
   files <- c("odds_ratios.csv", "model_comparison.csv", "hypothesis_tests.csv",
     "secondary_pairwise.csv", "proportional_odds_diagnostic.csv", "standardized_probabilities.csv",
-    "diagnostics.csv", "age_band_counts_before.csv", "age_band_counts_after.csv", "references.csv")
+    "diagnostics.csv", "age_band_counts_before.csv", "age_band_counts_after.csv", "references.csv",
+    "primary_ordinal_odds_ratios.csv")
   for (name in files) {
     actual <- read.csv(file.path(destination, name), check.names = FALSE)
     expected <- read.csv(file.path(snapshot, name), check.names = FALSE)
