@@ -65,7 +65,7 @@ BMI 기준 비만 여부와 허리둘레 기준 복부비만 여부를 조합한
 
 세부 코딩과 결측·비해당 처리 규칙은 변수정의서에 기록한다. 가족력의 ‘모름’은 ‘없음’으로 처리하지 않는다.
 
-선정한 선행연구 4편과 맞춘 정의·차이·미합의 사항은 [변수 정의 대조표](docs/variable_reference_alignment.md), 원변수·코드·결측 규칙은 [통합 변수정의서](reports/analysis_variables/variable_dictionary.csv)에 정리한다. 통합 정의서는 `source("R/build_variable_dictionary.R", encoding = "UTF-8")`로 재생성한다.
+[최종 변수정의서](docs/variable_dictionary.md)에서 모든 변수의 정의·코드·결측·출처와 공통표본을 확인한다. 선정한 선행연구 4편과 맞춘 정의·차이·채택 이유는 [변수 정의 대조표](docs/variable_reference_alignment.md), 원변수·코드·결측 규칙은 [통합 변수정의서](reports/analysis_variables/variable_dictionary.csv)에 정리한다. 통합 정의서는 `source("R/build_variable_dictionary.R", encoding = "UTF-8")`로 재생성한다.
 
 ## 4. 분석 계획
 
