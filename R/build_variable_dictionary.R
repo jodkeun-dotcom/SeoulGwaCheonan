@@ -74,6 +74,7 @@ dictionary$model_reference <- ifelse(dictionary$variable == "obesity_type",
   ifelse(dictionary$variable == "dm_stage", "정상 < 전단계 < 당뇨병; 순서형 Y는 단일 기준 범주 없음",
     ifelse(dictionary$variable == "age" | dictionary$role == "X 생성용", "해당 없음",
       "기존 제안은 참고용; 모형 적합 전 별도 확정")))
+dictionary$model_reference[dictionary$variable == "sex"] <- "남자; 여자 대 남자의 비교(팀 확정)"
 out <- "reports/analysis_variables"
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 write.csv(dictionary, file.path(out, "variable_dictionary.csv"), row.names = FALSE, fileEncoding = "UTF-8")
@@ -137,8 +138,8 @@ document <- c(
   "- 모형 1: 비만 유형 + 나이 + 성별.",
   "- 모형 2: 모형 1 + 가족력 + 신체활동 + 흡연 + 음주.",
   "- 모형 3: 모형 2 + 가구소득 + 교육.",
-  "- 비만 유형의 기준 집단은 김주희·오현숙(2023)에 맞춰 BMI 비만 아님·복부비만(복부비만 단독군)으로 확정했다. 다른 X의 기준 범주는 별도 확정한다. 순서형 Y는 정상 < 전단계 < 당뇨병이며 단일 정상 기준 비교가 아니다.",
-  "- 모형 자료에는 R/set_obesity_reference.R의 set_obesity_reference()를 적용한다. 원래 유형 생성 코드 순서와 모형 factor의 기준 수준을 구분하며, 네 집단을 합치거나 제외하지 않는다.",
+  "- 비만 유형의 기준 집단은 김주희·오현숙(2023)에 맞춰 BMI 비만 아님·복부비만(복부비만 단독군)으로 확정했다. 성별 기준은 남자로 확정했다. 나머지 범주형 X의 기준 범주는 별도 확정한다. 순서형 Y는 정상 < 전단계 < 당뇨병이며 단일 정상 기준 비교가 아니다.",
+  "- 모형 자료에는 R/set_model_references.R의 set_model_references()를 설계 생성 직전에 적용한다. 원래 유형 생성 코드 순서와 모형 factor의 기준 수준을 구분하며, 네 집단을 합치거나 제외하지 않는다. 이후 factor를 다시 만들었다면 기준 수준과 대비행렬을 재확인한다.",
   "- 순서형 로지스틱 회귀를 우선 검토하고 가정·희소 칸·수렴을 점검한다. 모형 비교는 강의 원리를 따르되 복합표본에 맞는 검정을 적용한다.", "",
   "## 6. 선정 흐름과 결측 기록", "", md_table(flow_table), "",
   "각 제외 인원은 앞 단계에서 새로 빠진 사람 수다. 변수별 전체 결측 수는 중복될 수 있으므로 합산하지 않는다. 완전사례 분석이 결측 편향 없음을 보장하지 않으므로, 포함·제외 집단 비교는 2주차에 수행한다.", "",
