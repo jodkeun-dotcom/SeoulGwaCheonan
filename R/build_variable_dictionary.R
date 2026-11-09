@@ -63,7 +63,93 @@ dictionary <- cbind(dictionary, alignment[setdiff(names(alignment), "variable")]
 if (anyNA(dictionary) || any(!nzchar(as.matrix(dictionary)))) stop("통합 정의서에 빈 항목이 있습니다.")
 if (sum(dictionary$role == "Y") != 1L || sum(dictionary$role == "핵심 X") != 1L ||
     sum(dictionary$role == "보정변수") != 8L) stop("주 모형 변수 구성이 계획과 다릅니다.")
+dictionary$measurement_type <- ifelse(dictionary$variable == "age", "연속형",
+  ifelse(dictionary$variable == "dm_stage", "순서형 범주", "범주형"))
+dictionary$analysis_missing_action <- ifelse(dictionary$variable == "age",
+  "35세 미만 또는 실제 NA이면 제외; 80은 80세 이상으로 유지",
+  ifelse(dictionary$role == "X 생성용", "결측이면 비만 유형도 결측으로 처리하여 제외",
+    "실제 NA이면 공통표본에서 제외; 정의된 모름·비해당 범주는 별도 규칙 유지"))
 out <- "reports/analysis_variables"
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 write.csv(dictionary, file.path(out, "variable_dictionary.csv"), row.names = FALSE, fileEncoding = "UTF-8")
 cat("완료: 통합 변수정의서 ", nrow(dictionary), "개 변수 (Y 1, 핵심 X 1, 보정 8, X 생성용 2)\n", sep = "")
+
+# 읽기용 최종 정의서도 같은 객체에서 생성하여 CSV와 문서의 코딩을 일치시킨다.
+flow_path <- "reports/age35_sample/selection_flow.csv"
+if (!file.exists(flow_path)) stop("먼저 R/check_age35_sample.R로 선정 흐름표를 생성해 주세요.")
+flow <- read.csv(flow_path, stringsAsFactors = FALSE, fileEncoding = "UTF-8")
+stopifnot(all(c("reason", "n_excluded", "n_remaining") %in% names(flow)))
+md_table <- function(x) {
+  x[] <- lapply(x, function(v) {
+    v <- ifelse(is.na(v), "-", as.character(v))
+    gsub("|", " / ", v, fixed = TRUE)
+  })
+  c(paste0("| ", paste(names(x), collapse = " | "), " |"),
+    paste0("| ", paste(rep("---", ncol(x)), collapse = " | "), " |"),
+    apply(x, 1, function(r) paste0("| ", paste(r, collapse = " | "), " |")))
+}
+main_order <- c("dm_stage", "obesity_type", "age", "sex", "dm_fh", "pa_aerobic",
+                "smk3", "dr_month", "ho_incm", "edu")
+main <- dictionary[match(main_order, dictionary$variable), ]
+overview <- main[, c("role", "variable", "source_variable", "measurement_type", "coding")]
+names(overview) <- c("역할", "분석 변수", "원자료 변수", "자료형", "정의·코딩")
+details <- unlist(lapply(seq_len(nrow(dictionary)), function(i) {
+  z <- dictionary[i, ]
+  c(paste0("### ", z$variable, " — ", z$definition), "",
+    paste0("- 역할·자료형: ", z$role, " / ", z$measurement_type),
+    paste0("- 원자료 변수: `", z$source_variable, "`"),
+    paste0("- 코딩: ", z$coding),
+    paste0("- 원자료·생성 단계 결측 규칙: ", z$missing_rule),
+    paste0("- 최종 분석 처리: ", z$analysis_missing_action),
+    paste0("- 공식 정의 출처: ", z$official_source),
+    paste0("- 선행연구와의 관계: ", z$paper_reference, "; ", z$alignment_level),
+    paste0("- 채택 이유·차이: ", z$adoption_note),
+    paste0("- 유의사항: ", z$note), "")
+}))
+flow_table <- flow[, c("reason", "n_excluded", "n_remaining")]
+names(flow_table) <- c("선정 단계", "새로 제외", "남은 인원")
+document <- c(
+  "# 최종 변수정의서", "",
+  "주제: 비만 유형에 따른 당뇨병 단계의 차이 — BMI와 허리둘레를 중심으로", "",
+  "팀에서 확정한 변수 정의와 선정 기준을 정리한 문서다. 코드·문서의 반영 사항은 PR #16에서 팀원 리뷰 후 머지한다. 회귀모형은 아직 적합하지 않았다.", "",
+  "## 1. 분석 범위와 공통표본", "",
+  "- 자료: 2024년 국민건강영양조사 기본DB의 건강설문·검진조사. 영양조사는 추가하지 않는다.",
+  "- 대상: 만 35세 이상. 대한당뇨병학회 2025 지침의 선별검사 대상 연령을 참고한 연구대상 선택이다.",
+  "- 주 분석에 저체중을 포함한다. BMI 25 미만을 정상체중이라고 부르지 않는다.",
+  "- 최종 모형 전체 변수 중 실제 NA가 하나라도 있으면 제외한다. 가족력 모름은 별도 범주로 유지한다.",
+  paste0("- 모형 1~3의 공통표본: 현재 변수 구성 기준 ", format(tail(flow$n_remaining, 1), big.mark = ",", trim = TRUE), "명(비가중 표본 수)."),
+  "- 전체 자료로 wt_itvex·kstrata·psu 설계를 먼저 만들고 subset()으로 공통표본을 선택한다.", "",
+  "## 2. 주 모형 변수 요약", "", md_table(overview), "",
+  "비만 유형 코드 순서는 1=둘 다 아님, 2=복부비만만, 3=BMI 비만만, 4=둘 다다. 비만 유형은 명목형이며 코드 1~4를 연속 점수로 넣지 않는다. 소득·교육도 범주형 보정변수로 사용한다.", "",
+  "## 3. 당뇨병 단계와 비만 유형의 판정", "",
+  "Y는 공식 HE_DM_HbA1c를 그대로 사용한다. 공식 생성 조건을 만족하는 사람 중 공복혈당 126mg/dL 이상, HbA1c 6.5% 이상, 당뇨병 의사진단 또는 당뇨약·인슐린 사용 등 당뇨병 판정 조건을 우선 적용한다. 당뇨병이 아닌 사람 중 공복혈당 100-125mg/dL 또는 HbA1c 5.7-6.4%이면 전단계, 나머지는 정상이다. 실제 분류의 최종 출처는 2024 이용지침서이며 R/check_y_obesity.R에서 공식 변수와 재현값의 일치를 검증했다.",
+  "임신·공복 8시간 미만·필요 검사 결측·당뇨병 설문 모름 등으로 공식 Y가 NA인 사람은 Y 결측 단계에서 한 번 제외한다. 혈당·HbA1c·진단·투약 정보를 X에 다시 넣지 않는다.", "",
+  "BMI 비만은 BMI >=25kg/m², 복부비만은 남자 허리둘레 >=90cm·여자 >=85cm다. 두 여부를 결합해 네 집단을 만들며, 분류에 필요한 값이 결측이면 비만 아님으로 바꾸지 않는다. bmi_obese·abd_obese는 생성용 보조변수이고 비만 유형과 함께 주 모형에 중복 투입하지 않는다.", "",
+  "## 4. 변수별 상세 정의와 근거", "", details,
+  "## 5. 최종 모형과 기준 집단", "",
+  "`dm_stage ~ obesity_type + age + sex + dm_fh + pa_aerobic + smk3 + dr_month + ho_incm + edu`", "",
+  "- 모형 1: 비만 유형 + 나이 + 성별.",
+  "- 모형 2: 모형 1 + 가족력 + 신체활동 + 흡연 + 음주.",
+  "- 모형 3: 모형 2 + 가구소득 + 교육.",
+  "- 비만 유형의 기준 집단은 둘 다 비만이 아닌 집단으로 두는 것을 제안한다. 다른 X의 기준 범주와 Y 누적오즈의 방향은 모형 적합 전 코드에 명시한다. 범주 코드 순서 자체로 해석 방향을 단정하지 않는다.",
+  "- 순서형 로지스틱 회귀를 우선 검토하고 가정·희소 칸·수렴을 점검한다. 모형 비교는 강의 원리를 따르되 복합표본에 맞는 검정을 적용한다.", "",
+  "## 6. 선정 흐름과 결측 기록", "", md_table(flow_table), "",
+  "각 제외 인원은 앞 단계에서 새로 빠진 사람 수다. 변수별 전체 결측 수는 중복될 수 있으므로 합산하지 않는다. 완전사례 분석이 결측 편향 없음을 보장하지 않으므로, 포함·제외 집단 비교는 2주차에 수행한다.", "",
+  "## 7. 참고문헌과 근거의 역할", "",
+  "- P1 김주희·오현숙(2023). 비만 유형이 당뇨병과 고혈압에 미치는 영향. Korean J Health Promot 23(3):130-138. https://doi.org/10.15384/kjhp.2023.23.3.130 — 비만 유형·완전사례 분석·사용 영역 참고.",
+  "- P2 이율의 외(2009). 한국 성인에서 체질량지수와 허리둘레를 기준으로 분류한 비만 유형에 따른 특성 비교. Korean J Nutr 42(7):631-638. https://doi.org/10.4163/kjn.2009.42.7.631 — 네 집단 조합 참고.",
+  "- P3 Oh YW, Nam CM, Park EC(2025). Population-attributable Fractions of Lifestyle Factors for Prediabetes in Korea. J Prev Med Public Health 58(5):465-474. https://doi.org/10.3961/jpmph.25.030 — 전단계·공변량 구성 참고.",
+  "- P4 Haam JH et al.(2023). Diagnosis of Obesity: 2022 Update of Clinical Practice Guidelines for Obesity by the Korean Society for the Study of Obesity. J Obes Metab Syndr 32(2):121-129. https://doi.org/10.7570/jomes23031 — 비만 절단값 근거.",
+  "- 연령 근거: 대한당뇨병학회 2025 진료지침, Screening for diabetes 권고 2.1-2. https://doi.org/10.4093/dmj.2025.0469 — 선별검사 권고를 참고한 35세 하한 선정.",
+  "- 공식 변수·결측·표본설계: 국민건강영양조사 제9기(2022-2024) 원시자료 이용지침서. https://knhanes.kdca.go.kr/knhanes/main.do", "",
+  "## 8. 연결 문서와 재생성", "",
+  "- [기계 판독용 통합 CSV](../reports/analysis_variables/variable_dictionary.csv)",
+  "- [선행연구 대조표](variable_reference_alignment.md)",
+  "- [분석대상·결측 처리 상세 기준](analysis_sample_policy.md)",
+  "- [탑코딩·연령대 민감도 기준](age_topcoding.md)",
+  "- [검토할 PR #16](https://github.com/jodkeun-dotcom/SeoulGwaCheonan/pull/16)", "",
+  "```r", "source(\"R/check_age35_sample.R\", encoding = \"UTF-8\")",
+  "source(\"R/build_variable_dictionary.R\", encoding = \"UTF-8\")", "```", "",
+  "R/build_variable_dictionary.R에서 CSV와 이 문서를 같은 객체로 재생성한다. 원자료·개인별 분석자료는 GitHub나 Notion에 올리지 않는다.")
+dir.create("docs", showWarnings = FALSE)
+writeLines(document, "docs/variable_dictionary.md", useBytes = TRUE)
