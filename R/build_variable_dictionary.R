@@ -77,6 +77,10 @@ dictionary$model_reference <- ifelse(dictionary$variable == "obesity_type",
 dictionary$model_reference[dictionary$variable == "sex"] <- "남자; 여자 대 남자의 비교(팀 확정)"
 dictionary$model_reference[dictionary$variable == "pa_aerobic"] <- "실천; P3 Table 2의 활동 충분군 기준 방향을 적용. 공식 지표의 고강도 환산은 동일하다고 단정하지 않음"
 dictionary$model_reference[dictionary$variable == "smk3"] <- "비흡연; P1 Table 2·P3 Table 2의 비흡연 기준 방향 참고. 우리 비흡연은 100개비 기준으로 never-smoker와 완전 일치하지 않음"
+dictionary$model_reference[dictionary$variable == "dm_fh"] <- "없음; 2026-11-09 팀 확정. P3의 여러 만성질환 가족력과 구분하며 모름은 별도 범주 유지"
+dictionary$model_reference[dictionary$variable == "dr_month"] <- "월간음주 아님; 2026-11-09 팀 확정. P1의 주간 빈도·P3의 1회 음주량과 다른 지표"
+dictionary$model_reference[dictionary$variable == "ho_incm"] <- "상; 2026-11-09 팀 확정. P3의 사분위 분류를 참고하되 논문에서 회귀 기준 수준은 확인되지 않음"
+dictionary$model_reference[dictionary$variable == "edu"] <- "대졸 이상; 2026-11-09 팀 확정. P3의 4범주 분류를 참고하되 논문에서 회귀 기준 수준은 확인되지 않음"
 out <- "reports/analysis_variables"
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 write.csv(dictionary, file.path(out, "variable_dictionary.csv"), row.names = FALSE, fileEncoding = "UTF-8")
@@ -140,7 +144,7 @@ document <- c(
   "- 모형 1: 비만 유형 + 나이 + 성별.",
   "- 모형 2: 모형 1 + 가족력 + 신체활동 + 흡연 + 음주.",
   "- 모형 3: 모형 2 + 가구소득 + 교육.",
-  "- 비만 유형 기준은 복부비만 단독군, 성별 기준은 남자다. 네 편의 논문을 대조하여 신체활동 기준은 실천, 흡연 기준은 기존 3범주의 비흡연으로 맞춘다. 흡연·신체활동의 세부 정의가 논문과 완전 일치하는 것은 아니다. 가족력·음주·소득·교육의 기준 수준은 논문만으로 직접 확정하지 않고 별도 결정한다. 순서형 Y는 정상 < 전단계 < 당뇨병이며 단일 정상 기준 비교가 아니다.",
+  "- 회귀 기준 범주 최종 확정(2026-11-09): 비만 유형 복부비만 단독군, 성별 남자, 가족력 없음, 신체활동 실천, 흡연 비흡연, 음주 월간음주 아님, 가구소득 상, 교육 대졸 이상. 가족력·음주·소득·교육의 기준은 논문과 구분한 팀 선택이다. 흡연·신체활동의 세부 정의가 논문과 완전 일치하는 것은 아니다. 순서형 Y는 정상 < 전단계 < 당뇨병이며 단일 정상 기준 비교가 아니다.",
   "- 모형 자료에는 R/set_model_references.R의 set_model_references()를 설계 생성 직전에 적용한다. 원래 유형 생성 코드 순서와 모형 factor의 기준 수준을 구분하며, 네 집단을 합치거나 제외하지 않는다. 이후 factor를 다시 만들었다면 기준 수준과 대비행렬을 재확인한다.",
   "- 순서형 로지스틱 회귀를 우선 검토하고 가정·희소 칸·수렴을 점검한다. 모형 비교는 강의 원리를 따르되 복합표본에 맞는 검정을 적용한다.", "",
   "## 6. 선정 흐름과 결측 기록", "", md_table(flow_table), "",

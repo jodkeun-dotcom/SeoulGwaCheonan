@@ -6,8 +6,12 @@ set_model_references <- function(data) {
     stop("공통 생성 함수로 만든 남자/여자 sex factor가 필요합니다.", call. = FALSE)
   }
   out <- set_obesity_reference(data)
-  specs <- list(sex = c("남자", "여자"), pa_aerobic = c("실천", "미실천"),
-    smk3 = c("비흡연", "과거흡연", "현재흡연"))
+  # 2026-11-09 팀 확정. 가족력·음주·소득·교육 기준은 논문과 구분한 팀 선택이다.
+  specs <- list(sex = c("남자", "여자"), dm_fh = c("없음", "있음", "모름"),
+    pa_aerobic = c("실천", "미실천"), smk3 = c("비흡연", "과거흡연", "현재흡연"),
+    dr_month = c("월간음주 아님", "월간음주"),
+    ho_incm = c("상", "하", "중하", "중상"),
+    edu = c("대졸 이상", "초졸 이하", "중졸", "고졸"))
   for (v in names(specs)) {
     if (!v %in% names(data) || !is.factor(data[[v]]) || is.ordered(data[[v]]) ||
         !setequal(levels(data[[v]]), specs[[v]])) {
