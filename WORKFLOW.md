@@ -1,5 +1,22 @@
 # 공통 R 실행 안내
 
+## 3주차 모형 준비: 확정한 비만 유형 기준 집단
+
+비만 유형 기준은 김주희·오현숙(2023)에 맞춰 **복부비만 단독군**으로 확정했다. 원자료 전체 행을 유지한 공통 분석자료에서 아래 순서로 적용한다.
+
+```r
+source("R/make_analysis_data.R", encoding = "UTF-8")
+source("R/set_obesity_reference.R", encoding = "UTF-8")
+source("R/make_survey_design.R", encoding = "UTF-8")
+a <- set_obesity_reference(make_analysis_data(hn24))
+design_data <- hn24
+for (v in c(model_vars, "analysis_complete")) design_data[[v]] <- a[[v]]
+options(survey.lonely.psu = "fail", survey.adjust.domain.lonely = FALSE)
+analysis_design <- subset(make_knhanes_design(design_data), analysis_complete)
+```
+
+다른 설명변수의 기준 수준은 모형 적합 전 별도로 확정한다. 네 비만 유형과 Y 세 범주, 같은 3,968명 선정 기준은 유지한다. 신체활동 결측에 대한 추가 민감도 분석은 하지 않고 한계에 기록하며, 기존 연령 탑코딩 민감도 분석은 유지한다. 근거와 해석 범위는 [확정 기준](docs/analysis_sample_policy.md)을 따른다.
+
 ## 2주차: 조은 기본 특성·사회경제 기초분석
 
 1주차 확정 기준은 [최종 변수정의서](docs/variable_dictionary.md)와 [분석대상 기준](docs/analysis_sample_policy.md)을 따른다. 만 35세 이상·완전사례 동일표본이며 영양조사는 사용하지 않는다. 아래의 기존 19세 이상 설계 예시는 구현 참고용으로 남긴다.
