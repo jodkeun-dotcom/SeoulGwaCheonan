@@ -69,6 +69,11 @@ dictionary$analysis_missing_action <- ifelse(dictionary$variable == "age",
   "35세 미만 또는 실제 NA이면 제외; 80은 80세 이상으로 유지",
   ifelse(dictionary$role == "X 생성용", "결측이면 비만 유형도 결측으로 처리하여 제외",
     "실제 NA이면 공통표본에서 제외; 정의된 모름·비해당 범주는 별도 규칙 유지"))
+dictionary$model_reference <- ifelse(dictionary$variable == "obesity_type",
+  "BMI 비만 아님·복부비만(복부비만 단독군); 김주희·오현숙(2023) Results 2 참고",
+  ifelse(dictionary$variable == "dm_stage", "정상 < 전단계 < 당뇨병; 순서형 Y는 단일 기준 범주 없음",
+    ifelse(dictionary$variable == "age" | dictionary$role == "X 생성용", "해당 없음",
+      "기존 제안은 참고용; 모형 적합 전 별도 확정")))
 out <- "reports/analysis_variables"
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 write.csv(dictionary, file.path(out, "variable_dictionary.csv"), row.names = FALSE, fileEncoding = "UTF-8")
@@ -101,6 +106,7 @@ details <- unlist(lapply(seq_len(nrow(dictionary)), function(i) {
     paste0("- 코딩: ", z$coding),
     paste0("- 원자료·생성 단계 결측 규칙: ", z$missing_rule),
     paste0("- 최종 분석 처리: ", z$analysis_missing_action),
+    paste0("- 모형 기준: ", z$model_reference),
     paste0("- 공식 정의 출처: ", z$official_source),
     paste0("- 선행연구와의 관계: ", z$paper_reference, "; ", z$alignment_level),
     paste0("- 채택 이유·차이: ", z$adoption_note),
@@ -131,10 +137,12 @@ document <- c(
   "- 모형 1: 비만 유형 + 나이 + 성별.",
   "- 모형 2: 모형 1 + 가족력 + 신체활동 + 흡연 + 음주.",
   "- 모형 3: 모형 2 + 가구소득 + 교육.",
-  "- 비만 유형의 기준 집단은 둘 다 비만이 아닌 집단으로 두는 것을 제안한다. 다른 X의 기준 범주와 Y 누적오즈의 방향은 모형 적합 전 코드에 명시한다. 범주 코드 순서 자체로 해석 방향을 단정하지 않는다.",
+  "- 비만 유형의 기준 집단은 김주희·오현숙(2023)에 맞춰 BMI 비만 아님·복부비만(복부비만 단독군)으로 확정했다. 다른 X의 기준 범주는 별도 확정한다. 순서형 Y는 정상 < 전단계 < 당뇨병이며 단일 정상 기준 비교가 아니다.",
+  "- 모형 자료에는 R/set_obesity_reference.R의 set_obesity_reference()를 적용한다. 원래 유형 생성 코드 순서와 모형 factor의 기준 수준을 구분하며, 네 집단을 합치거나 제외하지 않는다.",
   "- 순서형 로지스틱 회귀를 우선 검토하고 가정·희소 칸·수렴을 점검한다. 모형 비교는 강의 원리를 따르되 복합표본에 맞는 검정을 적용한다.", "",
   "## 6. 선정 흐름과 결측 기록", "", md_table(flow_table), "",
   "각 제외 인원은 앞 단계에서 새로 빠진 사람 수다. 변수별 전체 결측 수는 중복될 수 있으므로 합산하지 않는다. 완전사례 분석이 결측 편향 없음을 보장하지 않으므로, 포함·제외 집단 비교는 2주차에 수행한다.", "",
+  "신체활동 결측과 관련된 추가 민감도 분석은 수행하지 않는 것으로 정했다. 80세 이상에서 관찰된 결측률이 높은 점은 한계에 기록한다. P1은 신체활동을 포함하지 않았고 별도의 결측 민감도 분석을 본문에 보고하지 않았다. 추가 분석 미실시는 이를 참고한 우리 팀 결정이며 논문이 불필요성을 입증한 것은 아니다. 기존 docs/age_topcoding.md의 연령대 대체 민감도 분석은 별개로 유지한다.", "",
   "## 7. 참고문헌과 근거의 역할", "",
   "- P1 김주희·오현숙(2023). 비만 유형이 당뇨병과 고혈압에 미치는 영향. Korean J Health Promot 23(3):130-138. https://doi.org/10.15384/kjhp.2023.23.3.130 — 비만 유형·완전사례 분석·사용 영역 참고.",
   "- P2 이율의 외(2009). 한국 성인에서 체질량지수와 허리둘레를 기준으로 분류한 비만 유형에 따른 특성 비교. Korean J Nutr 42(7):631-638. https://doi.org/10.4163/kjn.2009.42.7.631 — 네 집단 조합 참고.",
