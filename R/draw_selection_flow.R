@@ -1,5 +1,5 @@
 # 저장소 루트에서 실행. 원자료 없이 확정된 집계 CSV로 흐름도를 만든다.
-draw_selection_flow <- function(output_dir = "reports/age35_sample") {
+draw_selection_flow <- function(output_dir = "reports/age35_sample/local", font_family = NULL) {
   flow <- read.csv("reports/age35_sample/selection_flow.csv", fileEncoding = "UTF-8")
   stopifnot(identical(as.integer(flow$step), 0:5), nrow(flow) == 6L,
     all(is.finite(flow$n_remaining)), all(flow$n_remaining > 0),
@@ -12,8 +12,12 @@ draw_selection_flow <- function(output_dir = "reports/age35_sample") {
     "비만 유형 결측", "가족력·신체활동·흡연·음주\n중 하나 이상 결측",
     "성별·가구소득·교육\n중 하나 이상 결측")
   count <- function(n) paste0(format(n, big.mark = ",", trim = TRUE), "명")
+  if (is.null(font_family)) {
+    font_family <- switch(Sys.info()[["sysname"]], Darwin = "AppleGothic",
+      Windows = "Malgun Gothic", "sans")
+  }
   paint <- function() {
-    par(mar = c(0, 0, 0, 0), family = "AppleGothic", xaxs = "i", yaxs = "i")
+    par(mar = c(0, 0, 0, 0), family = font_family, xaxs = "i", yaxs = "i")
     plot.new(); plot.window(xlim = c(0, 1), ylim = c(0, 1))
     text(.05, .973, "대상자 선정 흐름도", adj = c(0, .5), cex = 2.1, font = 2, col = "#17324D")
     text(.05, .936, "2024 건강설문·검진조사 | 만 35세 이상 | 완전사례 분석", adj = c(0, .5),
@@ -56,4 +60,3 @@ draw_selection_flow <- function(output_dir = "reports/age35_sample") {
   message("선정 흐름도 생성: ", output_dir)
   invisible(flow)
 }
-draw_selection_flow()
