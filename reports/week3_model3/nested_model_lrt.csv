@@ -1,0 +1,3 @@
+"comparison","raw_2logLR","working_2logLR","numerator_df","denominator_df","p","lambda_min","lambda_max","method"
+"model1_to_model2",181.725646374217,147.259667345954,6,150,1.19168787150346e-16,0.760224308043551,1.89913170549788,"Rao-Scott working likelihood ratio; weights sum=n"
+"model2_to_model3",26.6710275439,20.866233355078,6,144,0.00381550355775862,0.865541804501574,1.65062784128666,"Rao-Scott working likelihood ratio; weights sum=n"

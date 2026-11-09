@@ -1,0 +1,268 @@
+# R 실행 코드와 실제 집계 출력 (개인별 자료는 출력하지 않음)
+> source('R/run_week3_aic.R', encoding='UTF-8')
+> comparison <- run_week3_aic()
+
+> comparison$table
+  model    n slope_parameters threshold_parameters total_parameters
+ model1 3968                5                    2                7
+ model2 3968               11                    2               13
+ model3 3968               17                    2               19
+ minus2_normalized_loglik effective_parameters design_adjusted_AIC
+                  7430.66              8.69485             7448.05
+                  7248.94             16.30246             7281.54
+                  7222.27             23.91098             7270.09
+ numerical_information_relative_error numerical_penalty_error delta_dAIC rank
+                          0.000162994              0.00520888    177.964    3
+                          0.000160754              0.00180428     11.454    2
+                          0.000160139              0.01090149      0.000    1
+
+# 소문자 anova의 모형 비교 역할: 복합표본 보정 LRT
+> comparison$lrt
+       comparison raw_2logLR working_2logLR numerator_df denominator_df
+ model1_to_model2    181.726       147.2597            6            150
+ model2_to_model3     26.671        20.8662            6            144
+           p lambda_min lambda_max
+ 1.19169e-16   0.760224    1.89913
+ 3.81550e-03   0.865542    1.65063
+                                            method
+ Rao-Scott working likelihood ratio; weights sum=n
+ Rao-Scott working likelihood ratio; weights sum=n
+
+# 다른 X를 모두 보정한 Type III 역할의 공동 Wald 검정
+> comparison$type3
+  model     variable          F numerator_df denominator_df           p
+ model1 obesity_type  73.685693            3            156 9.78413e-30
+ model1          age 349.604924            1            156 1.12207e-41
+ model1          sex  52.058441            1            156 2.20246e-11
+ model2 obesity_type  67.237515            3            150 1.30703e-27
+ model2          age 356.355728            1            150 1.82359e-41
+ model2          sex  14.892915            1            150 1.68594e-04
+ model2        dm_fh  59.464806            2            150 9.63713e-20
+ model2   pa_aerobic   0.254119            1            150 6.14929e-01
+ model2         smk3   6.929029            2            150 1.32361e-03
+ model2     dr_month   0.895040            1            150 3.45637e-01
+ model3 obesity_type  67.770937            3            144 2.18468e-27
+ model3          age 211.393282            1            144 4.82888e-30
+ model3          sex  19.518621            1            144 1.94584e-05
+ model3        dm_fh  62.405036            2            144 3.03404e-20
+ model3   pa_aerobic   0.232989            1            144 6.30049e-01
+ model3         smk3   4.388461            2            144 1.41235e-02
+ model3     dr_month   1.486542            1            144 2.24747e-01
+ model3      ho_incm   0.719404            3            144 5.41942e-01
+ model3          edu   6.613842            3            144 3.22627e-04
+
+# 가중 설계행렬의 중복 진단: GVIF는 가설검정이 아니며 자동 변수 삭제에 사용하지 않음
+> comparison$gvif
+  model     variable df weighted_GVIF adjusted_GVIF
+ model1 obesity_type  3       1.07430       1.01202
+ model1          age  1       1.03735       1.01850
+ model1          sex  1       1.04028       1.01994
+ model2 obesity_type  3       1.08308       1.01339
+ model2          age  1       1.15102       1.07285
+ model2          sex  1       1.89068       1.37502
+ model2        dm_fh  2       1.02006       1.00498
+ model2   pa_aerobic  1       1.03680       1.01823
+ model2         smk3  2       1.89161       1.17276
+ model2     dr_month  1       1.17196       1.08257
+ model3 obesity_type  3       1.10036       1.01607
+ model3          age  1       1.79842       1.34105
+ model3          sex  1       1.96500       1.40178
+ model3        dm_fh  2       1.02854       1.00706
+ model3   pa_aerobic  1       1.04123       1.02041
+ model3         smk3  2       1.94466       1.18089
+ model3     dr_month  1       1.18768       1.08981
+ model3      ho_incm  3       1.35232       1.05159
+ model3          edu  3       1.90498       1.11339
+                                         interpretation
+ weighted predictor geometry; no survey hypothesis test
+ weighted predictor geometry; no survey hypothesis test
+ weighted predictor geometry; no survey hypothesis test
+ weighted predictor geometry; no survey hypothesis test
+ weighted predictor geometry; no survey hypothesis test
+ weighted predictor geometry; no survey hypothesis test
+ weighted predictor geometry; no survey hypothesis test
+ weighted predictor geometry; no survey hypothesis test
+ weighted predictor geometry; no survey hypothesis test
+ weighted predictor geometry; no survey hypothesis test
+ weighted predictor geometry; no survey hypothesis test
+ weighted predictor geometry; no survey hypothesis test
+ weighted predictor geometry; no survey hypothesis test
+ weighted predictor geometry; no survey hypothesis test
+ weighted predictor geometry; no survey hypothesis test
+ weighted predictor geometry; no survey hypothesis test
+ weighted predictor geometry; no survey hypothesis test
+ weighted predictor geometry; no survey hypothesis test
+ weighted predictor geometry; no survey hypothesis test
+
+# 같은 표본의 겉보기 분류표: 외부검증·미래발병 예측 성능 아님
+> comparison$classification
+        actual     predicted unweighted_n weighted_proportion
+          정상          정상         1148           0.3265421
+ 당뇨병 전단계          정상          616           0.1617120
+        당뇨병          정상          109           0.0308568
+          정상 당뇨병 전단계          498           0.1181635
+ 당뇨병 전단계 당뇨병 전단계          744           0.1752775
+        당뇨병 당뇨병 전단계          480           0.1108484
+          정상        당뇨병           53           0.0102667
+ 당뇨병 전단계        당뇨병          134           0.0273334
+        당뇨병        당뇨병          186           0.0389995
+
+# 관찰값-적합값 차이: 기술적 집계, 적합도 검정 아님
+> comparison$calibration
+                obesity_type         stage n_group
+      BMI 비만 아님·복부비만          정상     298
+      BMI 비만 아님·복부비만 당뇨병 전단계     298
+      BMI 비만 아님·복부비만        당뇨병     298
+ BMI 비만 아님·복부비만 아님          정상    2173
+ BMI 비만 아님·복부비만 아님 당뇨병 전단계    2173
+ BMI 비만 아님·복부비만 아님        당뇨병    2173
+      BMI 비만·복부비만 아님          정상     285
+      BMI 비만·복부비만 아님 당뇨병 전단계     285
+      BMI 비만·복부비만 아님        당뇨병     285
+           BMI 비만·복부비만          정상    1212
+           BMI 비만·복부비만 당뇨병 전단계    1212
+           BMI 비만·복부비만        당뇨병    1212
+ observed_weighted_probability fitted_weighted_probability
+                      0.315883                    0.285270
+                      0.362904                    0.421687
+                      0.321213                    0.293043
+                      0.562902                    0.558447
+                      0.322946                    0.325647
+                      0.114152                    0.115905
+                      0.516531                    0.494930
+                      0.320811                    0.364464
+                      0.162658                    0.140605
+                      0.285330                    0.295934
+                      0.446424                    0.421075
+                      0.268246                    0.282991
+ observed_minus_fitted
+            0.03061305
+           -0.05878223
+            0.02816918
+            0.00445496
+           -0.00270151
+           -0.00175345
+            0.02160111
+           -0.04365392
+            0.02205281
+           -0.01060383
+            0.02534843
+           -0.01474459
+                                                             scope
+ descriptive apparent calibration; no chi-square goodness-of-fit p
+ descriptive apparent calibration; no chi-square goodness-of-fit p
+ descriptive apparent calibration; no chi-square goodness-of-fit p
+ descriptive apparent calibration; no chi-square goodness-of-fit p
+ descriptive apparent calibration; no chi-square goodness-of-fit p
+ descriptive apparent calibration; no chi-square goodness-of-fit p
+ descriptive apparent calibration; no chi-square goodness-of-fit p
+ descriptive apparent calibration; no chi-square goodness-of-fit p
+ descriptive apparent calibration; no chi-square goodness-of-fit p
+ descriptive apparent calibration; no chi-square goodness-of-fit p
+ descriptive apparent calibration; no chi-square goodness-of-fit p
+ descriptive apparent calibration; no chi-square goodness-of-fit p
+
+# 주 분석 결과 출력
+> read.csv('reports/week3_model3/primary_ordinal_odds_ratios.csv')
+       model                             coefficient    estimate         SE
+    ordinal2 obesity_typeBMI 비만 아님·복부비만 아님 -0.77944952 0.13336892
+    ordinal2      obesity_typeBMI 비만·복부비만 아님 -0.39804719 0.18830466
+    ordinal2           obesity_typeBMI 비만·복부비만  0.29252095 0.15068578
+    ordinal2                                     age  0.05787110 0.00306563
+    ordinal2                                 sex여자 -0.34503048 0.08940619
+    ordinal2                               dm_fh있음  0.87166650 0.08095296
+    ordinal2                               dm_fh모름  0.24251863 0.17324704
+    ordinal2                        pa_aerobic미실천  0.03531706 0.07005930
+    ordinal2                            smk3과거흡연  0.27902857 0.09338857
+    ordinal2                            smk3현재흡연  0.36822682 0.12146998
+    ordinal2                        dr_month월간음주 -0.07556328 0.07987110
+    ordinal3 obesity_typeBMI 비만 아님·복부비만 아님 -0.78683615 0.13208261
+    ordinal3      obesity_typeBMI 비만·복부비만 아님 -0.40900661 0.18665327
+    ordinal3           obesity_typeBMI 비만·복부비만  0.28513110 0.15135782
+    ordinal3                                     age  0.05382065 0.00370172
+    ordinal3                                 sex여자 -0.41482291 0.09389407
+    ordinal3                               dm_fh있음  0.88631510 0.08055203
+    ordinal3                               dm_fh모름  0.23804552 0.17577790
+    ordinal3                        pa_aerobic미실천  0.03382645 0.07007908
+    ordinal3                            smk3과거흡연  0.23504866 0.09559103
+    ordinal3                            smk3현재흡연  0.29602879 0.12316522
+    ordinal3                        dr_month월간음주 -0.09804870 0.08041800
+    ordinal3                               ho_incm하 -0.16828928 0.12255037
+    ordinal3                             ho_incm중하 -0.02312836 0.10781869
+    ordinal3                             ho_incm중상 -0.01725894 0.09028460
+    ordinal3                            edu초졸 이하  0.27133501 0.13451679
+    ordinal3                                 edu중졸  0.42794424 0.14069898
+    ordinal3                                 edu고졸  0.35538443 0.08301175
+ ordinal_age obesity_typeBMI 비만 아님·복부비만 아님 -0.82478542 0.12911873
+ ordinal_age      obesity_typeBMI 비만·복부비만 아님 -0.45724717 0.18340491
+ ordinal_age           obesity_typeBMI 비만·복부비만  0.24195138 0.14878226
+ ordinal_age                                 sex여자 -0.43596773 0.09444753
+ ordinal_age                               dm_fh있음  0.86824510 0.07942555
+ ordinal_age                               dm_fh모름  0.30187972 0.17603857
+ ordinal_age                        pa_aerobic미실천  0.03779310 0.06889807
+ ordinal_age                            smk3과거흡연  0.23696235 0.09621677
+ ordinal_age                            smk3현재흡연  0.26796564 0.12477961
+ ordinal_age                        dr_month월간음주 -0.11908081 0.07999160
+ ordinal_age                               ho_incm하 -0.00951538 0.12036570
+ ordinal_age                             ho_incm중하  0.03439674 0.10548077
+ ordinal_age                             ho_incm중상  0.01209829 0.09108537
+ ordinal_age                            edu초졸 이하  0.39991790 0.13835077
+ ordinal_age                                 edu중졸  0.44584966 0.14355542
+ ordinal_age                                 edu고졸  0.35080988 0.08153343
+ ordinal_age                           age_band40-49  0.45216287 0.15685064
+ ordinal_age                           age_band50-59  1.06242219 0.14954198
+ ordinal_age                           age_band60-69  1.68912337 0.15665760
+ ordinal_age                           age_band70-79  1.84581178 0.16767994
+ ordinal_age                             age_band80+  1.81769404 0.21483958
+       OR    lower    upper           p denominator_df
+ 0.458658 0.352405 0.596948 3.05618e-08            150
+ 0.671630 0.462958 0.974359 3.61828e-02            150
+ 1.339801 0.994794 1.804461 5.41008e-02            150
+ 1.059578 1.053180 1.066016 1.82359e-41            150
+ 0.708199 0.593517 0.845039 1.68594e-04            150
+ 2.390892 2.037475 2.805613 2.17685e-20            150
+ 1.274455 0.905017 1.794701 1.63625e-01            150
+ 1.035948 0.902025 1.189755 6.14929e-01            150
+ 1.321845 1.099111 1.589716 3.28353e-03            150
+ 1.445170 1.136796 1.837195 2.86817e-03            150
+ 0.927221 0.791852 1.085732 3.45637e-01            150
+ 0.455283 0.350671 0.591103 1.88042e-08            144
+ 0.664310 0.459351 0.960720 3.00402e-02            144
+ 1.329936 0.986059 1.793737 6.16053e-02            144
+ 1.055295 1.047602 1.063045 4.82888e-30            144
+ 0.660457 0.548586 0.795142 1.94584e-05            144
+ 2.426173 2.069067 2.844912 8.11468e-21            144
+ 1.268767 0.896378 1.795859 1.77781e-01            144
+ 1.034405 0.900604 1.188085 6.30049e-01            144
+ 1.264970 1.047185 1.528049 1.51217e-02            144
+ 1.344509 1.053991 1.715105 1.75110e-02            144
+ 0.906605 0.773368 1.062796 2.24747e-01            144
+ 0.845109 0.663306 1.076743 1.71817e-01            144
+ 0.977137 0.789591 1.209229 8.30452e-01            144
+ 0.982889 0.822248 1.174914 8.48668e-01            144
+ 1.311714 1.005467 1.711239 4.55426e-02            144
+ 1.534101 1.161651 2.025965 2.79735e-03            144
+ 1.426729 1.210829 1.681125 3.37694e-05            144
+ 0.438329 0.339575 0.565802 2.32172e-09            140
+ 0.633024 0.440498 0.909695 1.38283e-02            140
+ 1.273732 0.949140 1.709331 1.06154e-01            140
+ 0.646639 0.536496 0.779393 8.76302e-06            140
+ 2.382726 2.036467 2.787858 1.70781e-20            140
+ 1.352399 0.954891 1.915383 8.85854e-02            140
+ 1.038516 0.906266 1.190065 5.84197e-01            140
+ 1.267393 1.047846 1.532941 1.49992e-02            140
+ 1.307302 1.021497 1.673072 3.34746e-02            140
+ 0.887736 0.757881 1.039840 1.38824e-01            140
+ 0.990530 0.780762 1.256656 9.37103e-01            140
+ 1.034995 0.840176 1.274989 7.44840e-01            140
+ 1.012172 0.845369 1.211887 8.94524e-01            140
+ 1.491702 1.134726 1.960981 4.45845e-03            140
+ 1.561817 1.175899 2.074389 2.29787e-03            140
+ 1.420217 1.208783 1.668635 3.14904e-05            140
+ 1.571708 1.152647 2.143125 4.56454e-03            140
+ 2.893371 2.152801 3.888699 5.60832e-11            140
+ 5.414732 3.972529 7.380518 4.14723e-20            140
+ 6.333239 4.546236 8.822665 1.08432e-20            140
+ 6.157643 4.026690 9.416311 3.18331e-14            140
+
+# 전체 비례오즈 진단 위반 신호는 유지됨. dAIC 최솟값으로 가정 충족을 주장하지 않음.

@@ -8,9 +8,13 @@
 source("setup_week3.R", encoding = "UTF-8")
 source("R/run_week3_model3.R", encoding = "UTF-8")
 result <- run_week3_model3()
+source("R/run_week3_aic.R", encoding = "UTF-8")
+comparison <- run_week3_aic()
 ```
 
 동일표본 모형 2·3 비교, 비만 유형 전체 가설 검정, 비례오즈 진단, 다항 대안, 보정 예측확률과 연령대 민감도를 산출한다. 재실행은 `reports/week3_model3/local/`에 저장하며 리뷰용 고정 결과를 덮어쓰지 않는다. `result`에는 개인별 모형·설계 자료가 있으므로 업로드하지 않는다. 원시자료를 준비한 뒤 `source("tests/test_week3_model3.R", encoding = "UTF-8")`로 재현성을 검증한다.
+
+[강의 최종 대조표](docs/lecture_analysis_alignment.md)에 추가 항목의 수업 위치와 적용 한계를 정리했다. `comparison`은 같은 3,968명의 모형 1·2·3을 비교하여 dAIC·보정 LRT·Type III 역할 Wald·가중 GVIF·겉보기 분류표/집단 적합 요약을 산출한다. 검증은 `source("tests/test_week3_aic.R", encoding = "UTF-8")`, 코드와 실제 집계 출력은 `reports/week3_model3/code_and_results.txt`에서 확인한다. `comparison$models`에는 개인별 자료가 있으므로 업로드하지 않는다.
 
 ## 3주차 모형 준비: 모든 범주형 X의 회귀 기준 확정
 
