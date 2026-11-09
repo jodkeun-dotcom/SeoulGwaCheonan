@@ -63,3 +63,5 @@ rsconnect/
 /reports/survey_design/local/
 /reports/week2_basic/local/
 /reports/age35_sample/local/
+/.Rlib/
+/reports/week3_model3/local/
