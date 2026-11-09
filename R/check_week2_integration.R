@@ -2,7 +2,8 @@
 # 세은 2주차 통합(#2): 공통 전처리 코드로 분석자료를 만들고,
 # 대상자 선정 흐름도와 실제 표본 수·가중 비율을 구분한 통합 기술통계표(Table 1)를 생성한다.
 # 각 담당자의 커밋된 결과(#16·#18·#19·#20)와 숫자가 같은지 대조한다. 다른 담당자의 스크립트는
-# 다시 실행하지 않으므로 기존 보고서를 덮어쓰지 않는다. 회귀모형은 적합하지 않는다.
+# 다시 실행하지 않으므로 기존 보고서를 덮어쓰지 않는다. 당뇨병 단계를 Y로 하는 주 연구 회귀모형은
+# 적합하지 않으며, 나이의 당뇨병 단계별 차이 검정에만 보조모형 svyglm(age ~ dm_stage_cat)을 쓴다.
 
 for (p in c("survey", "haven")) {
   if (!requireNamespace(p, quietly = TRUE)) stop("먼저 source('setup.R')을 실행해 주세요.")
@@ -120,7 +121,7 @@ run_week2_integration <- function(output_dir = "reports/week2_integration") {
     graphics::text(x, y, txt, cex = cex)
   }
   ys <- seq(12, 1, length.out = 6)
-  keep_txt <- c("2024 국민건강영양조사 기본DB", "만 35세 이상", "당뇨병 단계(Y) 있음",
+  keep_txt <- c("2024 국민건강영양조사 기본DB", paste0("만 ", attr(a, "min_age"), "세 이상"), "당뇨병 단계(Y) 있음",
                 "비만 유형 있음 (분석 후보)", "가족력·생활습관 모두 있음", "최종 공통표본 (모형 1~3)")
   for (i in seq_along(ys)) {
     box(3.3, ys[i], 4.8, 1.25, paste0(keep_txt[i], "\nn = ", fmt_n(flow$n_remaining[i])),
@@ -160,7 +161,7 @@ run_week2_integration <- function(output_dir = "reports/week2_integration") {
   report <- c(
     "# 2주차 통합: 공통 전처리·대상자 선정 흐름도·통합 기술통계표", "",
     "세은(2주차 통합 담당)이 세 담당자의 2주차 결과(#18 Y·비만 유형, #19 기본 특성·사회경제, #20 가족력·생활습관)를 하나의 공통 전처리 코드와 표로 묶었다.",
-    "분석대상은 #16 기준(만 35세 이상, 모형 3 전체 변수 완전사례)이며 회귀모형은 적합하지 않았다. 모든 인원은 비가중 표본 수, 비율은 복합표본 가중 비율이다.", "",
+    paste0("분석대상은 #16 기준(만 ", attr(a, "min_age"), "세 이상, 모형 3 전체 변수 완전사례)이다. 당뇨병 단계를 Y로 하는 주 연구 회귀모형은 아직 적합하지 않았으며, 나이의 집단 비교 p값을 위한 보조모형 svyglm(age ~ 당뇨병 단계)만 사용했다. 모든 인원은 비가중 표본 수, 비율은 복합표본 가중 비율이다."), "",
     "## 1. 공통 전처리 코드", "",
     "- `R/make_analysis_data.R`의 `make_analysis_data()`가 `make_y_obesity_vars()`(세은)·`make_lifestyle_vars()`(민서)와 기본 특성 코드(조은)를 불러 원자료와 같은 행 순서의 분석자료를 만든다. 행을 지우지 않고 선정 단계 표지(`step_*`, `analysis_complete`)를 붙인다.",
     "- 3주차 모형은 이 함수로 만든 변수를 원자료에 붙여 전체 설계를 만든 뒤 `subset(design, analysis_complete)`로 같은 표본을 쓴다.",

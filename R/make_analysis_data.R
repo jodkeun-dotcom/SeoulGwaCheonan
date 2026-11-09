@@ -37,6 +37,9 @@ make_analysis_data <- function(data, min_age = 35) {
     stringsAsFactors = FALSE)
 
   # 선정 단계(#16 흐름표와 같은 순서). 각 단계는 앞 단계를 통과한 사람에게만 적용한다.
+  # 확정 분석은 기본값 35(#16)다. 다른 하한은 민감도 점검용이며, 선정 흐름표 설명도 같은 값으로 바뀐다.
+  stopifnot(length(min_age) == 1L, is.numeric(min_age), min_age >= 19, min_age <= 80)
+  attr(out, "min_age") <- min_age
   out$step_age <- !is.na(age) & age >= min_age
   out$step_y <- out$step_age & !is.na(out$dm_stage)
   out$step_obesity <- out$step_y & !is.na(out$obesity_type)     # 후보
@@ -51,10 +54,12 @@ make_analysis_data <- function(data, min_age = 35) {
 
 # 선정 흐름표: 단계별 새로 제외된 인원과 남은 인원.
 selection_flow <- function(a) {
+  min_age <- attr(a, "min_age")
+  if (is.null(min_age)) stop("make_analysis_data()로 만든 자료를 넣어 주세요.", call. = FALSE)
   n <- c(nrow(a), sum(a$step_age), sum(a$step_y), sum(a$step_obesity),
          sum(a$step_lifestyle), sum(a$analysis_complete))
   data.frame(step = 0:5,
-    reason = c("2024 전체 자료", "만 35세 미만 또는 연령 결측 제외", "Y 결측 제외",
+    reason = c("2024 전체 자료", paste0("만 ", min_age, "세 미만 또는 연령 결측 제외"), "Y 결측 제외",
                "비만 유형 결측 제외", "가족력·신체활동·흡연·음주 중 NA 제외",
                "성별·가구소득·교육 중 NA 제외"),
     n_excluded = c(NA, -diff(n)), n_remaining = n)
