@@ -2,7 +2,7 @@
 
 ## 3주차 모형 준비: 확정한 비만 유형·성별 기준 집단
 
-비만 유형 기준은 김주희·오현숙(2023)에 맞춰 **복부비만 단독군**, 성별 기준은 팀 결정으로 **남자**로 확정했다. 원자료 전체 행을 유지한 공통 분석자료에서 아래 순서로 적용한다.
+비만 유형 기준은 **복부비만 단독군**, 성별 기준은 **남자**다. 논문 대조 후 신체활동은 **실천**, 흡연은 **비흡연** 기준 방향으로 맞춘다. 흡연·신체활동의 세부 정의 차이와 미확정 항목은 [논문 적용 결정표](docs/four_paper_decisions.md)를 따른다. 원자료 전체 행을 유지한 공통 분석자료에서 아래 순서로 적용한다.
 
 ```r
 source("R/make_analysis_data.R", encoding = "UTF-8")
@@ -14,7 +14,9 @@ for (v in c(model_vars, "analysis_complete")) design_data[[v]] <- a[[v]]
 options(survey.lonely.psu = "fail", survey.adjust.domain.lonely = FALSE)
 analysis_design <- subset(make_knhanes_design(design_data), analysis_complete)
 stopifnot(levels(analysis_design$variables$sex)[1] == "남자",
-          levels(analysis_design$variables$obesity_type)[1] == "BMI 비만 아님·복부비만")
+          levels(analysis_design$variables$obesity_type)[1] == "BMI 비만 아님·복부비만",
+          levels(analysis_design$variables$pa_aerobic)[1] == "실천",
+          levels(analysis_design$variables$smk3)[1] == "비흡연")
 ```
 
 다른 설명변수의 기준 수준은 모형 적합 전 별도로 확정한다. 네 비만 유형과 Y 세 범주, 같은 3,968명 선정 기준은 유지한다. 신체활동 결측에 대한 추가 민감도 분석은 하지 않고 한계에 기록하며, 기존 연령 탑코딩 민감도 분석은 유지한다. 근거와 해석 범위는 [확정 기준](docs/analysis_sample_policy.md)을 따른다.
