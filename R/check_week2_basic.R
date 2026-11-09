@@ -173,7 +173,7 @@ run_week2_basic <- function(output_dir = "reports/week2_basic/local") {
     "기본 출력은 Git에서 제외된 reports/week2_basic/local/이다. 커밋된 reports/week2_basic/ 표는 검토용 스냅숏이다. 재실행하면 1주차 생활습관 점검표·선정 흐름표도 같은 내용으로 다시 쓰인다.", "",
     "근거: 확정 변수정의서 docs/variable_dictionary.md, 분석대상 기준 docs/analysis_sample_policy.md, 기존 R/make_survey_design.R와 2024 국민건강영양조사 이용지침서.")
   writeLines(report, file.path(output_dir, "README.md"), useBytes = TRUE)
-  writeLines(capture.output(sessionInfo()), file.path(output_dir, "session_info.txt"))
+  writeLines(trimws(capture.output(sessionInfo()), which = "right"), file.path(output_dir, "session_info.txt"))
   message("조은 2주차 집계 결과: ", output_dir)
   list(design_all = design_all, analysis_design = analysis_design, table1 = rows,
     categorical = categorical, age = age, selection_cat = selection_cat, selection_age = selection_age,
