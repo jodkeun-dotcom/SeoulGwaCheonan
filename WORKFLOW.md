@@ -1,5 +1,19 @@
 # 공통 R 실행 안내
 
+## 2주차: 조은 기본 특성·사회경제 기초분석
+
+1주차 확정 기준은 [최종 변수정의서](docs/variable_dictionary.md)와 [분석대상 기준](docs/analysis_sample_policy.md)을 따른다. 만 35세 이상·완전사례 동일표본이며 영양조사는 사용하지 않는다. 아래의 기존 19세 이상 설계 예시는 구현 참고용으로 남긴다.
+
+```r
+source("R/check_week2_basic.R", encoding = "UTF-8")
+result <- run_week2_basic()
+View(result$table1)
+```
+
+집계 결과는 `reports/week2_basic/local/`에 저장된다. 검토용 고정 결과는 [2주차 보고서](reports/week2_basic/README.md)에 있다. 범주형은 비가중 n과 Y 집단 내부의 가중 %, 나이는 가중 평균과 평균의 표준오차(SE)를 구분한다. 포함·제외 집단 비교도 함께 산출한다. `result$analysis_design`에는 개인별 자료가 있으므로 업로드하지 않는다. 실행 전후 기존 survey 옵션을 복구한다.
+
+실제 자료 검증은 `source("tests/test_week2_basic.R", encoding = "UTF-8")`로 실행한다.
+
 ## 처음 준비
 
 1. 각자 GitHub 저장소를 내려받고 `SeoulGwaCheonan.Rproj`를 RStudio로 연다. 프로젝트가 작업 폴더를 저장소 루트로 설정한다.
