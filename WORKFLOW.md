@@ -1,21 +1,29 @@
 # 공통 R 실행 안내
 
-## 3주차 모형 준비: 확정한 비만 유형 기준 집단
+## 3주차 모형 준비: 모든 범주형 X의 회귀 기준 확정
 
-비만 유형 기준은 김주희·오현숙(2023)에 맞춰 **복부비만 단독군**으로 확정했다. 원자료 전체 행을 유지한 공통 분석자료에서 아래 순서로 적용한다.
+비만 유형 기준은 **복부비만 단독군**, 성별 기준은 **남자**다. 논문 대조 후 신체활동은 **실천**, 흡연은 **비흡연** 기준 방향으로 맞춘다. 가족력 없음·음주 월간음주 아님·가구소득 상·교육 대졸 이상도 팀에서 확정했다. 흡연·신체활동의 세부 정의 차이와 팀 결정 항목은 [논문 적용 결정표](docs/four_paper_decisions.md)를 따른다. 원자료 전체 행을 유지한 공통 분석자료에서 아래 순서로 적용한다.
 
 ```r
 source("R/make_analysis_data.R", encoding = "UTF-8")
-source("R/set_obesity_reference.R", encoding = "UTF-8")
+source("R/set_model_references.R", encoding = "UTF-8")
 source("R/make_survey_design.R", encoding = "UTF-8")
-a <- set_obesity_reference(make_analysis_data(hn24))
+a <- set_model_references(make_analysis_data(hn24))
 design_data <- hn24
 for (v in c(model_vars, "analysis_complete")) design_data[[v]] <- a[[v]]
 options(survey.lonely.psu = "fail", survey.adjust.domain.lonely = FALSE)
 analysis_design <- subset(make_knhanes_design(design_data), analysis_complete)
+stopifnot(levels(analysis_design$variables$sex)[1] == "남자",
+          levels(analysis_design$variables$obesity_type)[1] == "BMI 비만 아님·복부비만",
+          levels(analysis_design$variables$pa_aerobic)[1] == "실천",
+          levels(analysis_design$variables$smk3)[1] == "비흡연",
+          levels(analysis_design$variables$dm_fh)[1] == "없음",
+          levels(analysis_design$variables$dr_month)[1] == "월간음주 아님",
+          levels(analysis_design$variables$ho_incm)[1] == "상",
+          levels(analysis_design$variables$edu)[1] == "대졸 이상")
 ```
 
-다른 설명변수의 기준 수준은 모형 적합 전 별도로 확정한다. 네 비만 유형과 Y 세 범주, 같은 3,968명 선정 기준은 유지한다. 신체활동 결측에 대한 추가 민감도 분석은 하지 않고 한계에 기록하며, 기존 연령 탑코딩 민감도 분석은 유지한다. 근거와 해석 범위는 [확정 기준](docs/analysis_sample_policy.md)을 따른다.
+모든 범주형 X의 회귀 기준을 모형 적합 전에 확정했다. 가족력·음주·소득·교육의 기준은 논문과 구분한 팀 선택이다. 네 비만 유형과 Y 세 범주, 같은 3,968명 선정 기준은 유지한다. 신체활동 결측에 대한 추가 민감도 분석은 하지 않고 한계에 기록하며, 기존 연령 탑코딩 민감도 분석은 유지한다. 근거와 해석 범위는 [확정 기준](docs/analysis_sample_policy.md)을 따른다.
 
 ## 2주차: 조은 기본 특성·사회경제 기초분석
 
@@ -88,6 +96,8 @@ source("R/check_basic_variables.R", encoding = "UTF-8")
 ```
 
 ## 코드 검증
+
+공식 원시자료를 로컬에 준비한 뒤 `source("tests/test_model_references.R", encoding = "UTF-8")`를 실행하면 최종 8개 기준·대비행렬·복합표본 설계 및 공통표본 유지 여부를 확인한다.
 
 ```r
 source("tests/test_survey_design.R", encoding = "UTF-8")
