@@ -1,5 +1,21 @@
 # 공통 R 실행 안내
 
+## 3주차 조은: 모형 3 검토 초안
+
+[가설 정의](docs/week3_hypotheses.md), [비례오즈 가정](docs/proportional_odds_assumption.md), [분석 보고서](reports/week3_model3/README.md)를 먼저 확인한다. 2026-11-09 팀 회의 합의로 순서형을 주 분석, 다항을 보조 비교로 정했다. 가설은 예비 결과 확인 후 문서화했고, 전체 비례오즈 위반 신호와 해석 한계는 유지한다.
+
+```r
+source("setup_week3.R", encoding = "UTF-8")
+source("R/run_week3_model3.R", encoding = "UTF-8")
+result <- run_week3_model3()
+source("R/run_week3_aic.R", encoding = "UTF-8")
+comparison <- run_week3_aic()
+```
+
+동일표본 모형 2·3 비교, 비만 유형 전체 가설 검정, 비례오즈 진단, 다항 대안, 보정 예측확률과 연령대 민감도를 산출한다. 재실행은 `reports/week3_model3/local/`에 저장하며 리뷰용 고정 결과를 덮어쓰지 않는다. `result`에는 개인별 모형·설계 자료가 있으므로 업로드하지 않는다. 원시자료를 준비한 뒤 `source("tests/test_week3_model3.R", encoding = "UTF-8")`로 재현성을 검증한다.
+
+[강의 최종 대조표](docs/lecture_analysis_alignment.md)에 추가 항목의 수업 위치와 적용 한계를 정리했다. `comparison`은 같은 3,968명의 모형 1·2·3을 비교하여 dAIC·보정 LRT·Type III 역할 Wald·가중 GVIF·겉보기 분류표/집단 적합 요약을 산출한다. 검증은 `source("tests/test_week3_aic.R", encoding = "UTF-8")`, 코드와 실제 집계 출력은 `reports/week3_model3/code_and_results.txt`에서 확인한다. `comparison$models`에는 개인별 자료가 있으므로 업로드하지 않는다.
+
 ## 3주차 모형 준비: 모든 범주형 X의 회귀 기준 확정
 
 비만 유형 기준은 **복부비만 단독군**, 성별 기준은 **남자**다. 논문 대조 후 신체활동은 **실천**, 흡연은 **비흡연** 기준 방향으로 맞춘다. 가족력 없음·음주 월간음주 아님·가구소득 상·교육 대졸 이상도 팀에서 확정했다. 흡연·신체활동의 세부 정의 차이와 팀 결정 항목은 [논문 적용 결정표](docs/four_paper_decisions.md)를 따른다. 원자료 전체 행을 유지한 공통 분석자료에서 아래 순서로 적용한다.
@@ -114,3 +130,7 @@ source("tests/test_survey_design.R", encoding = "UTF-8")
 - 원시자료는 각자 확보한다. 모든 패키지·코드가 준비된 뒤에는 자료 읽기·설계 생성에 인터넷이 필요하지 않다.
 - 자료나 사용 변수를 바꾸면 가중치 적합성을 다시 검토한다. 현재 확정 모형은 건강설문·검진 변수 조합이며 영양자료 가중치나 다년도 통합가중치는 적용하지 않는다.
 - 지금의 보고서는 실행환경과 설계 점검 결과다. 회귀분석과 연구 결론은 팀 기준을 통합한 다음 진행한다.
+
+## 최종 모형 검토 상태
+
+현재 순서형 주 분석·다항 보조 비교는 예비 분석의 역할이다. **최종 분석방법·결론은 부분 비례오즈 검토 후 확정**하며, 채택 기준과 담당 변경 제안은 [검토 상태 문서](docs/week3_model_review_status.md)에 구분했다. 부분 비례오즈를 구현·검증했거나 최종 모형을 확정한 상태가 아니다.

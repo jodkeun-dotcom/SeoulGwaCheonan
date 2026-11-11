@@ -1,0 +1,5 @@
+"test","F","numerator_df","denominator_df","p"
+"ordinal3: add income + education to model2",3.97747458995391,6,144,0.00103170872240722
+"multinomial3: add income + education to model2",2.0806539288387,12,127,0.0225455746872408
+"multinomial3: income adjusted for education",0.583081743974388,6,127,0.743288918354196
+"multinomial3: education adjusted for income",3.25314289977233,6,127,0.00522622819981516
