@@ -1,6 +1,8 @@
-# 부분 비례오즈 검토를 위한 진단 기준 초안
+# 부분 비례오즈 검토를 위한 진단 기준
 
-**상태: 팀 검토용 초안. 새 부분 비례오즈 결과 확인 전 확정할 문서다.** 2026-11-11 리뷰에서 동의한 방향을 구체화했으며, 아직 아래 추가 진단이나 부분 비례오즈 모형을 실행하지 않았다. 기존 일반 순서형·다항 및 모형 3 전체 진단을 이미 본 사실은 유지한다. 새 결과 이전의 기록이지 전체 분석의 사전등록은 아니다.
+**상태: 확정 — 2026-11-11(KST). 확인자: 조은·세은·민서.** 조은의 제안·확정 반영 요청, 민서의 두 항목 보완을 조건으로 한 동의, 보완 내용을 확인한 세은의 재리뷰를 근거로 진단 기준을 확정했다. 아직 아래 추가 진단이나 부분 비례오즈 모형을 실행하지 않았다. **확정 대상은 진단·비교 절차이며 최종 분석모형은 아니다.** 기존 일반 순서형·다항 및 모형 3 전체 진단을 이미 본 사실은 유지한다. 새 결과 이전의 기록이지 전체 분석의 사전등록은 아니다.
+
+확인 근거: [조은의 제안](https://github.com/jodkeun-dotcom/SeoulGwaCheonan/pull/26#issuecomment-6785273072), [민서의 조건부 동의](https://github.com/jodkeun-dotcom/SeoulGwaCheonan/pull/26#issuecomment-6786260352), [세은의 보완 확인·확정 동의](https://github.com/jodkeun-dotcom/SeoulGwaCheonan/pull/26#pullrequestreview-5854163722). 조은의 확정 반영 요청은 이 문서 수정 시 대화에서 확인했다.
 
 ## 1. 고정할 분석 범위
 
@@ -12,6 +14,8 @@
 ## 2. 경계별 차이 진단 방법과 검정 대상
 
 기존 모형 3 진단과 같은 **누적 이분형 응답을 쌓은 설계 기반 진단**을 사용한다. 두 응답은 `Y > 정상`과 `Y = 당뇨병`이다. 전체 조사자료에서 개인별로 두 행을 만들고 원래 층·PSU·가중치를 공유한 설계를 구성한 뒤 공통표본을 선택한다. 행 수가 두 배가 되어도 독립 대상자나 PSU 수가 두 배가 되는 것은 아니다.
+
+같은 사람의 두 행을 같은 원래 PSU에 두므로, PSU별 기여를 모아 계산하는 설계 기반 분산에 개인 내 두 응답의 상관도 반영한다. 두 행을 독립 관측으로 취급하는 일반 이항 회귀의 분산을 사용하지 않는다.
 
 각 모형의 X를 사용해 `svyglm(y_high ~ threshold * (X), family=quasibinomial())`을 적합한다. `threshold`는 두 경계를 구분하는 요인이다. 모든 경계×X 상호작용을 허용한 이 진단 모형의 설계 공분산으로 다음 공동 Wald F 검정을 한다.
 
@@ -79,11 +83,11 @@
 
 ## 7. 실행 전에 남은 일
 
-- [ ] 팀에서 이 초안의 진단 방법·대상·자유도·α 참고 방식을 검토하고 확정일 기록
-- [ ] 모형 1 위반 시 대응과 부분 비례오즈 모형 비교 방법의 추가 문구 검토
+- [x] 진단 방법·대상·자유도·α 참고 방식 검토 및 확정일 기록(2026-11-11)
+- [x] 모형 1 위반 시 대응과 부분 비례오즈 모형 비교 방법의 추가 문구 검토
 - [ ] 담당·구현 검증 방식 확인 후 부분 비례오즈 및 추가 진단 실행
 - [ ] 결과·경고·OR/CI·예측확률 비교를 함께 리뷰하고 최종 모형 확정
 
 기존 수치 결과와 분석 코드는 이번 문서 수정으로 바뀌지 않았다. 원 진단 모형은 `R/run_week3_model3.R`의 경계별 진단 부분을 참고한다. 추가 모형 1·2 및 나머지 제약 진단이 이미 구현됐다는 뜻은 아니다.
 
-방법 근거: [survey::svyglm의 설계 분산·잔차 자유도 설명](https://r-survey.r-forge.r-project.org/pkgdown/docs/reference/svyglm.html), [survey::regTermTest의 공동 Wald 및 분모 자유도](https://r-survey.r-forge.r-project.org/pkgdown/docs/reference/regTermTest.html), [svyVGAM의 설계 기반 공분산](https://search.r-project.org/CRAN/refmans/svyVGAM/html/svy_vglm.html). 진단의 구체적인 조합·유한 자유도 규칙·선택 절차는 이 프로젝트의 검토 초안이며 패키지가 정한 자동 선택 규칙이 아니다.
+방법 근거: [survey::svyglm의 설계 분산·잔차 자유도 설명](https://r-survey.r-forge.r-project.org/pkgdown/docs/reference/svyglm.html), [survey::regTermTest의 공동 Wald 및 분모 자유도](https://r-survey.r-forge.r-project.org/pkgdown/docs/reference/regTermTest.html), [svyVGAM의 설계 기반 공분산](https://search.r-project.org/CRAN/refmans/svyVGAM/html/svy_vglm.html). 진단의 구체적인 조합·유한 자유도 규칙·선택 절차는 이 프로젝트에서 확정한 절차이며 패키지가 정한 자동 선택 규칙이 아니다.
