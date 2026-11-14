@@ -57,8 +57,9 @@ run_week3_model1 <- function(zip_path = NULL, out_dir = "reports/week3_model1/lo
                              fit_alt$coefficients[c("age", "sex여자")], tolerance = 1e-4)),
             abs(tests$F[1] - wald(fit_alt, ~obesity_type, "")$F) < 1e-3)
 
-  # 적합 안정성(§4): 유한한 계수·SE, 양의 정부호 공분산, 절단점 순서.
+  # 적합 안정성(§4): 수렴 코드 0, 유한한 계수·SE, 양의 정부호 공분산, 절단점 순서.
   V <- vcov(fit); zeta <- fit$zeta
+  stopifnot(fit$convergence == 0L, fit_alt$convergence == 0L)
   stability <- data.frame(n = nrow(design$variables), slope_parameters = length(fit$coefficients),
     design_df = survey::degf(design), inference_df = fit$df.residual,
     all_finite = all(is.finite(c(fit$coefficients, zeta, diag(V)))),
