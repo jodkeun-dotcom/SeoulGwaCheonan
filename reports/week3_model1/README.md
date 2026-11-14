@@ -74,3 +74,20 @@ source("R/run_week3_model1.R", encoding = "UTF-8")
 result <- run_week3_model1()   # reports/week3_model1/local/에 저장
 source("tests/test_week3_model1.R", encoding = "UTF-8")   # 커밋된 결과와 대조
 ```
+
+## 5. 통합용: 같은 엔진(`svy_vglm`)으로 다시 적합한 모형 1
+최종 모형 1·2·3 통합 비교표를 같은 적합 엔진의 설계 기반 공분산으로 맞추기 위한 결과다(#28 조은 제안, 세은·민서 동의). 위 1~4절의 `svyolr` 결과는 원래 담당 결과로 그대로 둔다. `R/run_week3_model1_vglm.R`, #28과 같은 `cumulative(parallel = TRUE, reverse = TRUE)` 설정, 분모 자유도 156(161 − 기울기 5).
+
+| 비만 유형 (기준: 복부비만 단독) | `svy_vglm` OR (95% CI) | `svyolr` (1절) |
+|---|---|---|
+| 둘 다 비만 아님 | 0.46 (0.36–0.58) | 0.46 (0.36–0.59) |
+| BMI 비만만 | 0.68 (0.48–0.96) | 0.68 (0.47–0.97) |
+| 둘 다 비만 | 1.35 (1.02–1.78) | 1.35 (1.01–1.79) |
+
+비만 유형 전체 F(3, 156) = 73.31, p < 0.001 (`svyolr` 73.69).
+
+- 계수·절단점은 `svyolr`과 1e-4 안에서 같다(코드에서 검사). 표준오차는 `svy_vglm`이 최대 3.8% 작다(`SE_relative_diff`). #28 `engine_check.csv` model1과 같은 값이다.
+- 엔진 차이는 CI 끝자리만 바꾸며 1~4절의 해석은 그대로다. 차이의 원인을 모두 규명했다고 단정하지 않는다.
+- 반올림: OR·CI는 소수 둘째 자리 반올림(1.345 → 1.35). 통합표 반올림 규칙은 통합 단계에서 하나로 정한다.
+
+파일: `integration_svy_vglm_or.csv`, `integration_svy_vglm_wald.csv`, `integration_svy_vglm_warnings.txt`. 재실행: `source("R/run_week3_model1_vglm.R", encoding = "UTF-8"); run_week3_model1_vglm()`
