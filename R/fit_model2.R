@@ -154,7 +154,9 @@ run_model2 <- function(out_dir = file.path("reports", "week3_model2", "local")) 
       category = ifelse(vars == "age", "1세 증가", substring(term, nchar(vars) + 1)), boundary = boundary,
       log_or = round(unname(bb[s]), 4), se = round(unname(se), 4), or = round(exp(unname(bb[s])), 3),
       ci95_lower = round(exp(unname(bb[s] - q * se)), 3), ci95_upper = round(exp(unname(bb[s] + q * se)), 3),
-      p_value = signif(2 * stats::pt(-abs(unname(bb[s] / se)), ddf), 3), denominator_df = ddf, row.names = NULL)
+      p_value = signif(2 * stats::pt(-abs(unname(bb[s] / se)), ddf), 3), denominator_df = ddf,
+      .or_raw = exp(unname(bb[s])), .lo_raw = exp(unname(bb[s] - q * se)), .hi_raw = exp(unname(bb[s] + q * se)),
+      row.names = NULL)   # .으로 시작하는 열은 README 표시용(반올림 전 값)이며 CSV에는 저장하지 않는다
   }
   model2_ppo_or <- or_rows(b, V, ppo_df, "모형 2 부분 비례오즈")
   model2_ordinal_or <- or_rows(c(ord2$coefficients), vcov(ord2)[names(ord2$coefficients), names(ord2$coefficients)],
@@ -225,7 +227,8 @@ run_model2 <- function(out_dir = file.path("reports", "week3_model2", "local")) 
   dir.create(out, recursive = TRUE, showWarnings = FALSE)
   writeLines(if (length(warn_log)) unique(warn_log) else "경고 없음", file.path(out, "warnings.txt"), useBytes = TRUE)
   versions <- vapply(c("survey", "VGAM", "svyVGAM"), function(p) as.character(utils::packageVersion(p)), "")
-  save_csv <- function(d, f) utils::write.csv(d, file.path(out, f), row.names = FALSE, fileEncoding = "UTF-8")
+  save_csv <- function(d, f) utils::write.csv(d[, !startsWith(names(d), "."), drop = FALSE], file.path(out, f),
+    row.names = FALSE, fileEncoding = "UTF-8")
   save_csv(ppo_diagnostic, "ppo_diagnostic.csv")
   save_csv(model2_ppo_or, "model2_ppo_or.csv")
   save_csv(model2_ordinal_or, "model2_ordinal_or_supplementary.csv")
@@ -244,15 +247,25 @@ run_model2 <- function(out_dir = file.path("reports", "week3_model2", "local")) 
       paste0("| ", paste(rep("---", ncol(d)), collapse = " | "), " |"),
       apply(d, 1, function(r) paste0("| ", paste(r, collapse = " | "), " |")))
   }
+  # README 표기: 반올림 전 값에서 바로 소수 둘째 자리(세 자리로 반올림한 값을 다시 반올림하지 않음)
   show_or <- function(t) data.frame(variable = t$variable, category = t$category, boundary = t$boundary,
-    OR = f2d(t$or), `95% CI` = ci_txt(t$ci95_lower, t$ci95_upper), p = t$p_value, check.names = FALSE)
+    OR = f2d(t$.or_raw), `95% CI` = ci_txt(t$.lo_raw, t$.hi_raw), p = t$p_value, check.names = FALSE)
+  m12_show <- data.frame(category = ob1$category,
+    model1_or = f2d(ob1$.or_raw), model1_ci = ci_txt(ob1$.lo_raw, ob1$.hi_raw), model1_p = ob1$p_value,
+    model2_or = f2d(ob2$.or_raw), model2_ci = ci_txt(ob2$.lo_raw, ob2$.hi_raw), model2_p = ob2$p_value,
+    abs_log_or_change_pct = model1_vs_model2$abs_log_or_change_pct)
+  fh_show <- data.frame(category = fh_est$category, boundary = fh_est$boundary, OR = f2d(fh_est$.or_raw),
+    `95% CI` = ci_txt(fh_est$.lo_raw, fh_est$.hi_raw), se_log_or = fh_est$se,
+    ci_ratio_upper_lower = fh_est$ci_ratio_upper_lower, p = fh_est$p_value, check.names = FALSE)
   pt <- function(p) if (p < 0.001) "p < 0.001" else paste0("p = ", signif(p, 2))
   report <- c(
     "# 민서 3주차: 모형 2 부분 비례오즈 적합과 점검", "",
     "## 범위", "",
     "모형 2 = 비만 유형 + 나이 + 성별 + 당뇨병 가족력 + 신체활동 + 흡연 + 음주. 확정한 [진단 기준](../../docs/week3_ppo_diagnostic_protocol.md)(2026-11-11)에 따라 경계별 진단 → 가족력만 경계별 기울기를 둔 부분 비례오즈 적합(`svyVGAM`) → 안정성 → 모형 1→2 비교 순서로 실행했다. 일반 순서형(`svyolr`)은 보조 비교로만 둔다.",
     "공통 함수 `make_analysis_data()`·`set_model_references()`로 자료를 만들고, 원자료 6,997명 전체로 wt_itvex·kstrata·psu 설계를 만든 뒤 공통표본 3,968명을 골랐다(survey.lonely.psu = 'fail'). BMI·허리둘레는 비만 유형과 중복되므로 넣지 않았다. 모형 3은 조은 담당이라 다루지 않았다.",
-    "주 가설과 해석 규칙은 [가설 문서](../../docs/week3_hypotheses.md)를 따른다. α = 0.05는 참고 경계이며, 결과는 탐색적이다. 단면 관련성이며 인과로 해석하지 않는다. 최종 분석모형은 팀이 결정한다.", "",
+    "주 가설과 해석 규칙은 [가설 문서](../../docs/week3_hypotheses.md)를 따른다. α = 0.05는 참고 경계이며, 결과는 탐색적이다. 단면 관련성이며 인과로 해석하지 않는다. 최종 분석모형은 팀이 결정한다.",
+    "**이 결과는 검토용 산출물이며, 최종 모형 채택은 모형 3까지 같은 기준으로 본 뒤 팀이 확정한다.**",
+    "**표기 규칙:** 통합표는 `svy_vglm` 값 기준으로 OR·95% CI를 소수 둘째 자리로 통일한다. 이 README의 표도 반올림 전 값에서 바로 둘째 자리로 표시한다(세 자리로 반올림한 값을 다시 반올림하지 않음). CSV는 세 자리로 저장하며, 0.05 경계에 가까운 값만 본문에 세 자리를 함께 적는다.", "",
     "## 1. 경계별 진단(진단 기준 §2)", "",
     paste0("두 누적 응답(Y ≥ 전단계, Y = 당뇨병)을 쌓아 같은 층·PSU·가중치로 `svyglm(y_high ~ threshold * (X))`를 적합했다. rank ", diag_rank,
            ", 분모 자유도 = 설계 자유도 ", survey::degf(stacked), " − (rank − 1) = ", diag_ddf, "(문서 예상 138)."), "",
@@ -277,7 +290,7 @@ run_model2 <- function(out_dir = file.path("reports", "week3_model2", "local")) 
     "부분 비례오즈 모형 2의 계수 b와 설계 기반 공분산 V로 W = (Cb)'[CVC']⁻¹(Cb), F = W/q를 계산했다.", "",
     md_table(tests[, c("test", "F", "numerator_df", "denominator_df", "p")]), "",
     "- §6 모형 1→2 검정은 가족력의 경계별 차이만 보는 §2 진단과 다르며, 생활습관만의 기여가 아니라 가족력 도입·경계별 표현을 포함한 확장 블록의 기여다.", "",
-    "비만 유형 OR(모형 1은 세은 #27과 같은 일반 순서형 `svyolr`, 분모 자유도 156):", "", md_table(model1_vs_model2), "",
+    "비만 유형 OR(모형 1은 세은 #27과 같은 일반 순서형 `svyolr`, 분모 자유도 156). 표는 둘째 자리 표기이며 세 자리 값은 `model1_vs_model2_obesity.csv`에 있다:", "", md_table(m12_show), "",
     "abs_log_or_change_pct는 |log OR|(기준군과의 차이 크기)의 변화율이다. 음수면 모형 2에서 기준군과의 차이가 줄었다.", "",
     "- 가족력·생활습관을 추가하고 가족력의 경계별 차이를 허용한 모형 2에서도 비만 유형 OR의 변화는 작았다. 이 비교에는 변수 추가와 가족력 제약 완화가 함께 들어 있으며, OR이 비슷하다는 것이 모형 타당성의 증명은 아니다.",
     paste0("- 둘 다 비만군은 OR ", f3d(ob2$or[both]), ", 95% CI ", f3d(ob2$ci95_lower[both]), "–", f3d(ob2$ci95_upper[both]),
@@ -285,7 +298,8 @@ run_model2 <- function(out_dir = file.path("reports", "week3_model2", "local")) 
            signif(both_ord$p_value, 3), ")와 유의/비유의가 갈린다는 것만으로 결론이 뒤집혔다고 해석하지 않는다."), "",
     "## 4. 가족력 '모름' 안정성", "",
     "공통표본의 가족력 인원(비가중):", "", md_table(dm_fh_unknown_n), "",
-    md_table(fh_est[, c("category", "boundary", "or", "se", "ci95_lower", "ci95_upper", "ci_ratio_upper_lower", "p_value")]), "",
+    md_table(fh_show), "",
+    "- 가족력 '모름'의 경계별 OR(전단계 이상 1.10 vs 당뇨병 1.71)은 141명에서 나온 값이라 경계별 차이를 해석하지 않고 탐색 결과로만 둔다.",
     paste0("- 모름 계수의 표준오차는 가족력·나이를 뺀 다른 계수 표준오차 최댓값 ", round(max_se_other, 3), "과 비교해 본다. 모형은 수렴했고 모름 추정값·표준오차가 유한하다. 범주는 바꾸거나 빼지 않았다(#16 결정 유지)."), "",
     "## 5. 다중공선성", "",
     "가중 설계행렬의 GVIF(조은 #26 `weighted_predictor_gvif.csv` 모형 2와 같은 값인지 코드에서 확인). 범주형은 GVIF^(1/(2·Df))를 본다. 설명변수의 기하 구조 진단이며 가설검정이 아니다.", "",
