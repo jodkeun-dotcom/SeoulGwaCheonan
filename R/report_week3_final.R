@@ -58,7 +58,7 @@ report_week3_final <- function(out_dir = "reports/week3_final", font_family = NU
     tryCatch({par(family = font_family, fg = navy, col.axis = navy, col.lab = navy); draw()}, finally = dev.off())
   }
   pfmt <- function(p) ifelse(p < .001, "<0.001", sprintf("%.4f", p))
-  ci <- function(d) sprintf("%.3f (%.3f–%.3f)", d$OR, d$lower, d$upper)
+  ci <- function(d) sprintf("%.2f (%.2f–%.2f)", d$OR, d$lower, d$upper)
   display <- data.frame(항목 = c("모형", "보정변수 추가", "분석 인원", "기울기 수 / 추론 자유도", "비만 유형 전체 F", "비만 유형 전체 p", "이전 모형 대비 추가 블록"), check.names = FALSE)
   for (i in 1:3) display[[cmp$model[i]]] <- c(cmp$form[i], cmp$adjustment[i], "3,968명",
     paste(cmp$slopes[i], "/", cmp$denominator_df[i]), sprintf("F(3,%d) = %.2f", dfs[i], cmp$F[i]), pfmt(cmp$p[i]),
@@ -111,9 +111,10 @@ report_week3_final <- function(out_dir = "reports/week3_final", font_family = NU
       d <- prob[prob$stage == stages[j], ]; d <- d[match(groups, d$obesity_type), ]
       plot(1:4, 100*d$probability, ylim = c(0, 66), xlim = c(.6, 4.4), axes = FALSE,
         xlab = "", ylab = if(j == 1) "가중 표준화 확률 (%)" else "", type = "n")
-      text(2.5, 72, stages[j], xpd = NA, cex = 1.25, font = 2)
+      text(.7, 64, stages[j], adj = 0, cex = 1.25, font = 2, col = colors[j])
       abline(h = seq(0,60,10), col = "#E5ECF0"); axis(2, at = seq(0,60,10))
-      axis(1, at = 1:4, labels = labels, las = 2, tick = FALSE, cex.axis = .88)
+      axis(1, at = 1:4, labels = c("둘 다\n없음", "BMI\n비만만", "복부\n비만만", "둘 다\n비만"),
+        las = 1, tick = FALSE, cex.axis = 1.05, padj = .7)
       arrows(1:4, 100*d$lower, 1:4, 100*d$upper, angle = 90, code = 3, length = .045, col = colors[j], lwd = 2)
       points(1:4, 100*d$probability, pch = 19, col = colors[j], cex = 1.4)
       text(1:4, 100*d$upper + 3.5, sprintf("%.1f%%", 100*d$probability), col = colors[j], font = 2, cex = 1)
