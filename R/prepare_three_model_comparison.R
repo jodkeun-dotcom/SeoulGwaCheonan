@@ -56,8 +56,9 @@ prepare_three_model_comparison <- function(input_dir = "reports/additional_valid
     do.call(grDevices::png, args)
   }
   colours <- c("#D16B24", "#3269A8"); symbols <- c(17, 16)
-  open("obesity_OR_ko", 1800, 1050)
+  open("obesity_OR_ko", 2200, 1050)
   tryCatch({
+    layout(matrix(1:2, nrow = 1), widths = c(.68, .32))
     par(family = font_family, mar = c(6, 11, 6, 3))
     plot(NA, xlim = c(.29, 2.2), ylim = c(.5, 4.1), log = "x", xaxt = "n", yaxt = "n", ylab = "",
       xlab = "오즈비와 95% 신뢰구간 (기준: 복부비만만 있음)", main = "같은 3,914명에서 비만 유형 비교")
@@ -68,10 +69,18 @@ prepare_three_model_comparison <- function(input_dir = "reports/additional_valid
       d <- ors[match(key(rep(available[i], 3), contrasts), ok), ]; yy <- 3:1 + c(.10, -.10)[i]
       segments(d$lower, yy, d$upper, yy, col = colours[i], lwd = 2)
       points(d$OR, yy, pch = symbols[i], col = colours[i], cex = 1.25)
-      text(d$upper * 1.03, yy, labels = sprintf("%.2f", d$OR), pos = 4, cex = .8, col = colours[i])
     }
     legend("topright", labels[c(1, 3)], col = colours, pch = symbols, bty = "n")
     mtext("현재 두 모형의 예비 비교 · 민서 축소/중단 모형 미제출", side = 3, line = .8, cex = .9)
+    par(mar = c(6, 1, 6, 1), family = font_family)
+    plot.new(); plot.window(xlim = c(0, 1), ylim = c(.5, 4.1), yaxs = "r")
+    text(.02, 3.7, "모형  /  OR (95% 신뢰구간)", adj = 0, font = 2)
+    for (i in 1:2) {
+      d <- ors[match(key(rep(available[i], 3), contrasts), ok), ]; yy <- 3:1 + c(.10, -.10)[i]
+      text(.02, yy, paste0(c("시작", "기존 3")[i], "  ",
+        sprintf("%.2f (%.2f–%.2f)", d$OR, d$lower, d$upper)), adj = 0, col = colours[i], cex = .95)
+    }
+    text(.02, .6, "축소/중단 모형: 미제출", adj = 0, cex = .85, col = "grey40")
   }, finally = dev.off())
   open("adjusted_probabilities_ko", 2400, 1100)
   tryCatch({
@@ -82,8 +91,8 @@ prepare_three_model_comparison <- function(input_dir = "reports/additional_valid
         ylab = "보정 예측확률", main = stages[j])
       ticks <- seq(0, floor(ymax * 10) / 10, .1)
       axis(2, at = ticks, labels = sprintf("%.2f", ticks), las = 1, cex.axis = .9)
-      axis(1, at = 1:4, labels = FALSE)
-      mtext(c("복부비만만\n있음", "둘 다\n없음", "BMI 비만만\n있음", "둘 다\n있음"), side = 1, at = 1:4, line = 1.4, cex = .9)
+      axis(1, at = 1:4, labels = FALSE, tick = FALSE)
+      mtext(c("복부비만만\n있음", "둘 다\n없음", "BMI 비만만\n있음", "둘 다\n있음"), side = 1, at = 1:4, line = 2.6, cex = .9)
       for (i in 1:2) {
         ix <- match(key(rep(available[i], 4), ob, rep(stages[j], 4)), pk); d <- p[ix, ]
         stopifnot(!anyNA(ix)); xx <- 1:4 + c(-.08, .08)[i]
@@ -105,7 +114,7 @@ prepare_three_model_comparison <- function(input_dir = "reports/additional_valid
     "| 나머지 제약 공동 진단 p | 0.229 | 미제출 | 0.238 |",
     "| 음주 정의 | 고위험음주 | 결과 변수 목록 확인 필요 | 월간음주 |", "",
     "## 한글 예비 그림", "", "![비만 유형 OR](obesity_OR_ko.png)", "", "![보정 확률](adjusted_probabilities_ko.png)", "",
-    "가로 두 줄 라벨·소수 둘째 자리로 정리했다. 확률 축은 0에서 시작하며 현재 모든 신뢰구간을 포함하는 0–0.66을 쓴다. 향후 신뢰구간 상한이 커지면 축도 함께 확장한다. 축소/중단 모형의 가짜 점이나 선은 그리지 않았다.", "",
+    "가로 두 줄 라벨·소수 둘째 자리로 정리했다. 확률 그림은 x축 눈금을 생략하고 라벨을 아래로 띄웠으며, OR·95% 신뢰구간 수치는 별도 오른쪽 패널에 표시했다. 확률 축은 0에서 시작하며 현재 모든 신뢰구간을 포함하는 0–0.66을 쓴다. 향후 신뢰구간 상한이 커지면 축도 함께 확장한다. 축소/중단 모형의 가짜 점이나 선은 그리지 않았다.", "",
     "## 민서 결과를 받은 뒤", "",
     "1. 실행 커밋·최종 변수 목록·단계별 제거/보호/중단 기록과 정상 종료/누적 중단 구분을 확인한다.",
     "2. 같은 새 3,914명과 설계·코딩·가족력 제약을 확인하고 독립 재적합한다. 누적 중단이면 직전 유효 모형을 검증하며 정상 종료로 바꾸지 않는다.",
