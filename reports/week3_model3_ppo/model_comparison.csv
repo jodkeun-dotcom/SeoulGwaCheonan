@@ -1,0 +1,5 @@
+"test","F","numerator_df","denominator_df","p"
+"model2_to_model3_add_income_education",3.91427461710223,6,142,0.00119334284586672
+"model3_income_adjusted_for_education",0.686098804544248,3,142,0.561953291785466
+"model3_education_adjusted_for_income",6.51939528943004,3,142,0.000365959009206807
+"model3_obesity_overall",68.4493256654721,3,142,1.93408040669552e-27

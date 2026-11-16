@@ -1,6 +1,20 @@
 # 공통 R 실행 안내
 
-## 3주차 조은: 모형 3 검토 초안
+## 3주차 조은: 부분 비례오즈 모형 3 추가 분석
+
+2026-11-16 확정 진단 기준을 적용한 부분 비례오즈 모형 3의 적합·자체 검증과 모형 2 비교를 완료했다. 최종 모형 공동 채택·독립 팀 리뷰와 구분한다. [새 분석 보고서](reports/week3_model3_ppo/README.md), [실행 코드와 실제 출력](reports/week3_model3_ppo/code_and_results.txt).
+
+```r
+source("R/run_week3_model3_ppo.R", encoding = "UTF-8")
+result <- run_week3_model3_ppo() # 기본 출력: reports/week3_model3_ppo/local/
+source("R/report_week3_model3_ppo.R", encoding = "UTF-8")
+report_week3_model3_ppo()
+source("tests/test_week3_model3_ppo.R", encoding = "UTF-8")
+```
+
+같은 3,968명·가족력만 경계별 기울기 허용·설계 기반 분산을 유지한다. 모형 2→3 비교는 소득·교육 6계수의 공동 Wald F(6,142)다. 기존 일반 순서형 LRT·dAIC는 새 부분 비례오즈 비교에 재사용하지 않는다. 반환값의 개인별 설계·모형 객체는 Git에 올리지 않는다.
+
+## 3주차 조은: 기존 일반 순서형 모형 3 검토 초안
 
 [가설 정의](docs/week3_hypotheses.md), [비례오즈 가정](docs/proportional_odds_assumption.md), [분석 보고서](reports/week3_model3/README.md)를 먼저 확인한다. 2026-11-09 팀 회의 합의로 순서형을 주 분석, 다항을 보조 비교로 정했다. 가설은 예비 결과 확인 후 문서화했고, 전체 비례오즈 위반 신호와 해석 한계는 유지한다.
 
