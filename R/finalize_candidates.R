@@ -70,12 +70,33 @@ finalize_candidates <- function(out_dir = file.path("reports", "candidate_final"
   counts <- do.call(rbind, lapply(names(final)[vapply(final, is.factor, TRUE)], function(k) {
     tb <- table(final[[k]][ok]); data.frame(variable = k, category = names(tb), n = as.integer(tb),
       reference = names(tb) == levels(final[[k]])[1]) }))
-  stopifnot(!any(counts$n %in% 1:4), all(counts$n >= 30))     # 범주별 인원이 충분한지(희소 범주 없음)
+  stopifnot(!any(counts$n %in% 1:4))                          # 주변 인원(각 범주 총인원)만 확인
+  min_marginal <- min(counts$n)
+  # 범주형 X × 당뇨병 단계(Y) 교차 빈도: 작은 칸·빈 칸 점검(비가중). 공개 시 1–4명은 <5, 역산 방지 보조 가림
+  dm <- factor(as.numeric(raw$HE_DM_HbA1c), 1:3, c("정상", "당뇨병 전단계", "당뇨병"))
+  xy <- do.call(rbind, lapply(names(final)[vapply(final, is.factor, TRUE)], function(k) {
+    tb <- table(final[[k]][ok], dm[ok])
+    data.frame(variable = k, category = rep(rownames(tb), 3), dm_stage = rep(colnames(tb), each = nrow(tb)),
+      n = as.integer(tb)) }))
+  stopifnot(all(tapply(xy$n, xy$variable, sum) == sum(ok)))
+  xy_check <- do.call(rbind, lapply(split(xy, xy$variable), function(d) data.frame(variable = d$variable[1],
+    min_cell = min(d$n), n_cells_under_10 = sum(d$n < 10), n_zero_cells = sum(d$n == 0))))
+  xy_check <- xy_check[match(unique(xy$variable), xy_check$variable), ]
+  xy_pub <- xy; small <- xy$n %in% 1:4
+  for (k in unique(xy$variable[small])) {                      # 한 변수에서 한 칸만 가려지면 다음으로 작은 칸도 가림
+    i <- which(xy$variable == k); if (sum(small[i]) == 1) small[i[order(xy$n[i])][2]] <- TRUE }
+  xy_pub$n <- ifelse(small, ifelse(xy$n %in% 1:4, "<5", "보조 가림"), format(xy$n, big.mark = ",", trim = TRUE))
+  xy_check$min_cell <- ifelse(xy_check$min_cell %in% 1:4, "<5", as.character(xy_check$min_cell))
   counts$n <- format(counts$n, big.mark = ",", trim = TRUE)
   cont <- do.call(rbind, lapply(c("age", "sit_hours"), function(k) { x <- final[[k]][ok]
     q <- stats::quantile(x, c(.25, .5, .75)); data.frame(variable = k, n = sum(ok), mean = round(mean(x), 2),
       sd = round(stats::sd(x), 2), p25 = round(q[[1]], 2), median = round(q[[2]], 2), p75 = round(q[[3]], 2)) }))
-  slopes <- sum(n_coef); df <- 161L - slopes
+  # 새 공통표본의 실제 설계 자유도: 원자료 전체로 wt_itvex·kstrata·psu 설계를 만든 뒤 subset
+  source("R/make_survey_design.R", encoding = "UTF-8")
+  old_opt <- options(survey.lonely.psu = "fail", survey.adjust.domain.lonely = FALSE); on.exit(options(old_opt), add = TRUE)
+  dd <- raw; dd$final_complete <- ok
+  design_df <- survey::degf(subset(make_knhanes_design(dd), final_complete))
+  slopes <- sum(n_coef); df <- design_df - slopes               # 참고 계산(3주차 §6 규칙). 실제 추론 자유도는 적합·검정 방법에서 확인
 
   # 3. 76행 전체의 결정과 사유 --------------------------------------------------------------
   decision <- read_candidate_decisions()
@@ -90,7 +111,8 @@ finalize_candidates <- function(out_dir = file.path("reports", "candidate_final"
   save(spec, "final_candidate_list.csv"); save(cat76, "all_candidate_decisions.csv")
   save(flow, "sample_flow.csv"); save(marg, "missing_by_variable.csv")
   save(counts, "final_sample_category_counts.csv"); save(cont, "final_sample_continuous.csv")
-  write_final_readme(out_dir, spec, cat76, flow, marg, counts, cont, slopes, df)
+  save(xy_pub, "final_sample_category_by_dm_stage.csv"); save(xy_check, "final_sample_xy_cell_check.csv")
+  write_final_readme(out_dir, spec, cat76, flow, marg, counts, cont, slopes, df, design_df, min_marginal, xy_check)
   message("최종 후보 19개, 새 공통표본 ", sum(ok), "명, 기울기 ", slopes, "개(추론 자유도 약 ", df, ")")
   invisible(list(spec = spec, decisions = cat76, flow = flow, counts = counts, n = sum(ok), slopes = slopes))
 }
@@ -145,7 +167,7 @@ read_candidate_decisions <- function() {
   d
 }
 
-write_final_readme <- function(out_dir, spec, cat76, flow, marg, counts, cont, slopes, df) {
+write_final_readme <- function(out_dir, spec, cat76, flow, marg, counts, cont, slopes, df, design_df, min_marginal, xy_check) {
   md <- function(d) {
     d[] <- lapply(d, function(x) gsub("|", "\\|", as.character(x), fixed = TRUE))
     c(paste0("| ", paste(names(d), collapse = " | "), " |"), paste0("|", strrep("---|", ncol(d))),
@@ -168,14 +190,17 @@ write_final_readme <- function(out_dir, spec, cat76, flow, marg, counts, cont, s
     "4. 다른 후보로 만든 지표(구성상 중복)는 대표 지표 하나만 넣는다. 같은 영역의 다른 측면(유산소·근력·좌식, 스트레스·우울)은 따로 본다.",
     "5. 선행연구나 지침서로 근거를 확인하지 못한 후보는 이번에는 보류한다.", "",
     "## 2. 최종 후보 19개 (비만 유형 포함)", "", md(sp), "",
-    paste0("- 기울기 계수 합계 ", slopes, "개(가족력은 두 경계별 4개). 설계 자유도 161에서 빼면 추론 자유도 약 ", df, "로 적합 가능한 규모다."),
+    paste0("- 기울기 계수 합계 ", slopes, "개(가족력은 두 경계별 4개). 새 공통표본으로 원자료 전체 설계를 subset한 설계 자유도는 ", design_df, "이고, 3주차 §6 규칙(설계 자유도 − 기울기 수)으로 계산한 추론 자유도는 약 ", df, "이다. 이는 계수 수의 사전 집계에 따른 참고 계산이며, 실제 적합 가능성과 추론 자유도는 시작 모형 적합·검정 방법에서 후속 점검한다."),
     "- 기존 9개 변수 중 8개는 그대로 포함된다. 음주만 월간음주 대신 고위험음주를 쓴다(구성상 중복이라 하나만 선택).",
     "- 필수 유지(후진제거에서 빼지 않음): 비만 유형, 나이, 성별. 나머지 16개가 제거 검토 대상이다. 제거 규칙(유의수준 0.05, 교란 판단)은 다음 단계에서 정한다.", "",
     "## 3. 새 공통표본", "", md(fl), "",
     "- 새 공통표본은 모두 기존 3,968명 안에 있다. 새 시작 모형·후진제거 각 단계·축소 모형·기존 모형 3 재적합을 모두 이 표본에서 비교한다.",
     "- 변수별 결측(후보 모집단 4,488명 기준, 겹침 있음):", "", md(marg[, 1:2]), "",
     "## 4. 새 공통표본의 범주별 인원 (비가중)", "", md(counts), "", md(cont), "",
-    "모든 범주가 30명 이상이라 희소 범주는 없다.", "",
+    paste0("- 각 범주의 총인원은 ", min_marginal, "명 이상이다(주변 인원 기준). 이것만으로 희소 범주가 없다고 확정하지 않는다."), "",
+    "범주형 X × 당뇨병 단계 교차 빈도 점검(새 공통표본, 비가중). 전체 표는 `final_sample_category_by_dm_stage.csv`(1–4명 `<5`, 역산 방지 보조 가림):", "",
+    md(setNames(xy_check, c("변수", "가장 작은 칸", "10명 미만 칸 수", "빈 칸 수"))), "",
+    "- Y와의 교차에서 작은 칸·분리·추정 안정성은 회귀 실행 전에 시작 모형 적합과 함께 다시 점검한다.", "",
     "## 5. 제외한 후보 (76행 중)", "", md(ex_sum), "",
     "후보별 결정과 사유 전체는 `all_candidate_decisions.csv`에 있다.", "",
     "## 결정 기록 (실행 전)", "",
