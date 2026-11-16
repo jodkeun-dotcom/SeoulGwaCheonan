@@ -1,253 +1,253 @@
 "candidate","scope","category","n","denominator","pct"
-"dm_fh","age35","없음",2907,5015,57.966
-"dm_fh","age35","있음",1532,5015,30.548
-"dm_fh","age35","모름",197,5015,3.928
-"dm_fh","age35","결측",379,5015,7.557
-"dm_fh","candidate_pool","없음",2682,4488,59.759
-"dm_fh","candidate_pool","있음",1440,4488,32.086
-"dm_fh","candidate_pool","모름",170,4488,3.788
-"dm_fh","candidate_pool","결측",196,4488,4.367
-"dm_fh","current_sample","없음",2474,3968,62.349
-"dm_fh","current_sample","있음",1353,3968,34.098
-"dm_fh","current_sample","모름",141,3968,3.553
-"dm_fh","current_sample","결측",0,3968,0
-"hp_fh","age35","없음",2110,5015,42.074
-"hp_fh","age35","있음",2270,5015,45.264
-"hp_fh","age35","모름",256,5015,5.105
-"hp_fh","age35","결측",379,5015,7.557
-"hp_fh","candidate_pool","없음",1946,4488,43.36
-"hp_fh","candidate_pool","있음",2130,4488,47.46
-"hp_fh","candidate_pool","모름",216,4488,4.813
-"hp_fh","candidate_pool","결측",196,4488,4.367
-"hp_fh","current_sample","없음",1779,3968,44.834
-"hp_fh","current_sample","있음",2004,3968,50.504
-"hp_fh","current_sample","모름",185,3968,4.662
-"hp_fh","current_sample","결측",0,3968,0
-"hl_fh","age35","없음",3253,5015,64.865
-"hl_fh","age35","있음",795,5015,15.852
-"hl_fh","age35","모름",588,5015,11.725
-"hl_fh","age35","결측",379,5015,7.557
-"hl_fh","candidate_pool","없음",3013,4488,67.135
-"hl_fh","candidate_pool","있음",761,4488,16.956
-"hl_fh","candidate_pool","모름",518,4488,11.542
-"hl_fh","candidate_pool","결측",196,4488,4.367
-"hl_fh","current_sample","없음",2812,3968,70.867
-"hl_fh","current_sample","있음",721,3968,18.17
-"hl_fh","current_sample","모름",435,3968,10.963
-"hl_fh","current_sample","결측",0,3968,0
-"ihd_fh","age35","없음",3889,5015,77.547
-"ihd_fh","age35","있음",518,5015,10.329
-"ihd_fh","age35","모름",229,5015,4.566
-"ihd_fh","age35","결측",379,5015,7.557
-"ihd_fh","candidate_pool","없음",3604,4488,80.303
-"ihd_fh","candidate_pool","있음",486,4488,10.829
-"ihd_fh","candidate_pool","모름",202,4488,4.501
-"ihd_fh","candidate_pool","결측",196,4488,4.367
-"ihd_fh","current_sample","없음",3353,3968,84.501
-"ihd_fh","current_sample","있음",447,3968,11.265
-"ihd_fh","current_sample","모름",168,3968,4.234
-"ihd_fh","current_sample","결측",0,3968,0
-"str_fh","age35","없음",3779,5015,75.354
-"str_fh","age35","있음",724,5015,14.437
-"str_fh","age35","모름",133,5015,2.652
-"str_fh","age35","결측",379,5015,7.557
-"str_fh","candidate_pool","없음",3499,4488,77.963
-"str_fh","candidate_pool","있음",677,4488,15.085
-"str_fh","candidate_pool","모름",116,4488,2.585
-"str_fh","candidate_pool","결측",196,4488,4.367
-"str_fh","current_sample","없음",3245,3968,81.779
-"str_fh","current_sample","있음",626,3968,15.776
-"str_fh","current_sample","모름",97,3968,2.445
-"str_fh","current_sample","결측",0,3968,0
-"DI1_dg","age35","없음",3270,5015,65.204
-"DI1_dg","age35","있음",1742,5015,34.736
-"DI1_dg","age35","결측",3,5015,0.06
-"DI1_dg","candidate_pool","없음",2962,4488,65.998
-"DI1_dg","candidate_pool","있음",1526,4488,34.002
-"DI1_dg","candidate_pool","결측",0,4488,0
-"DI1_dg","current_sample","없음",2624,3968,66.129
-"DI1_dg","current_sample","있음",1344,3968,33.871
-"DI1_dg","current_sample","결측",0,3968,0
-"DI2_dg","age35","없음",3330,5015,66.401
-"DI2_dg","age35","있음",1682,5015,33.539
-"DI2_dg","age35","결측",3,5015,0.06
-"DI2_dg","candidate_pool","없음",2976,4488,66.31
-"DI2_dg","candidate_pool","있음",1512,4488,33.69
-"DI2_dg","candidate_pool","결측",0,4488,0
-"DI2_dg","current_sample","없음",2627,3968,66.205
-"DI2_dg","current_sample","있음",1341,3968,33.795
-"DI2_dg","current_sample","결측",0,3968,0
-"DN1_dg","age35","없음",4407,5015,87.876
-"DN1_dg","age35","있음",132,5015,2.632
-"DN1_dg","age35","결측",476,5015,9.492
-"DN1_dg","candidate_pool","없음",4041,4488,90.04
-"DN1_dg","candidate_pool","있음",119,4488,2.652
-"DN1_dg","candidate_pool","결측",328,4488,7.308
-"DN1_dg","current_sample","없음",3847,3968,96.951
-"DN1_dg","current_sample","있음",119,3968,2.999
-"DN1_dg","current_sample","결측",2,3968,0.05
-"DI3_dg","age35","없음",4425,5015,88.235
-"DI3_dg","age35","있음",116,5015,2.313
-"DI3_dg","age35","결측",474,5015,9.452
-"DI3_dg","candidate_pool","없음",4058,4488,90.419
-"DI3_dg","candidate_pool","있음",104,4488,2.317
-"DI3_dg","candidate_pool","결측",326,4488,7.264
-"DI3_dg","current_sample","없음",3878,3968,97.732
-"DI3_dg","current_sample","있음",90,3968,2.268
-"DI3_dg","current_sample","결측",0,3968,0
-"DI4_dg","age35","없음",4355,5015,86.839
-"DI4_dg","age35","있음",183,5015,3.649
-"DI4_dg","age35","결측",477,5015,9.511
-"DI4_dg","candidate_pool","없음",3996,4488,89.037
-"DI4_dg","candidate_pool","있음",163,4488,3.632
-"DI4_dg","candidate_pool","결측",329,4488,7.331
-"DI4_dg","current_sample","없음",3816,3968,96.169
-"DI4_dg","current_sample","있음",152,3968,3.831
-"DI4_dg","current_sample","결측",0,3968,0
-"D_1_1","age35","매우 좋음",211,5015,4.207
-"D_1_1","age35","좋음",1114,5015,22.213
-"D_1_1","age35","보통",2365,5015,47.159
-"D_1_1","age35","나쁨",758,5015,15.115
-"D_1_1","age35","매우 나쁨",124,5015,2.473
-"D_1_1","age35","결측",443,5015,8.833
-"D_1_1","candidate_pool","매우 좋음",192,4488,4.278
-"D_1_1","candidate_pool","좋음",1027,4488,22.883
-"D_1_1","candidate_pool","보통",2195,4488,48.908
-"D_1_1","candidate_pool","나쁨",674,4488,15.018
-"D_1_1","candidate_pool","매우 나쁨",99,4488,2.206
-"D_1_1","candidate_pool","결측",301,4488,6.707
-"D_1_1","current_sample","매우 좋음",188,3968,4.738
-"D_1_1","current_sample","좋음",986,3968,24.849
-"D_1_1","current_sample","보통",2078,3968,52.369
-"D_1_1","current_sample","나쁨",631,3968,15.902
-"D_1_1","current_sample","매우 나쁨",85,3968,2.142
-"D_1_1","current_sample","결측",0,3968,0
-"D_2_1","age35","있음",921,5015,18.365
-"D_2_1","age35","없음",3651,5015,72.802
-"D_2_1","age35","결측",443,5015,8.833
-"D_2_1","candidate_pool","있음",821,4488,18.293
-"D_2_1","candidate_pool","없음",3366,4488,75
-"D_2_1","candidate_pool","결측",301,4488,6.707
-"D_2_1","current_sample","있음",768,3968,19.355
-"D_2_1","current_sample","없음",3200,3968,80.645
-"D_2_1","current_sample","결측",0,3968,0
-"LQ4_00","age35","있음",659,5015,13.141
-"LQ4_00","age35","없음",4154,5015,82.832
-"LQ4_00","age35","결측",202,5015,4.028
-"LQ4_00","candidate_pool","있음",575,4488,12.812
-"LQ4_00","candidate_pool","없음",3808,4488,84.848
-"LQ4_00","candidate_pool","결측",105,4488,2.34
-"LQ4_00","current_sample","있음",508,3968,12.802
-"LQ4_00","current_sample","없음",3460,3968,87.198
-"LQ4_00","current_sample","결측",0,3968,0
-"BH1","age35","받음",3530,5015,70.389
-"BH1","age35","받지 않음",999,5015,19.92
-"BH1","age35","결측",486,5015,9.691
-"BH1","candidate_pool","받음",3252,4488,72.46
-"BH1","candidate_pool","받지 않음",901,4488,20.076
-"BH1","candidate_pool","결측",335,4488,7.464
-"BH1","current_sample","받음",3119,3968,78.604
-"BH1","current_sample","받지 않음",846,3968,21.321
-"BH1","current_sample","결측",3,3968,0.076
-"BH2_61","age35","받음",3267,5015,65.145
-"BH2_61","age35","받지 않음",1261,5015,25.145
-"BH2_61","age35","결측",487,5015,9.711
-"BH2_61","candidate_pool","받음",3016,4488,67.201
-"BH2_61","candidate_pool","받지 않음",1136,4488,25.312
-"BH2_61","candidate_pool","결측",336,4488,7.487
-"BH2_61","current_sample","받음",2899,3968,73.059
-"BH2_61","current_sample","받지 않음",1065,3968,26.84
-"BH2_61","current_sample","결측",4,3968,0.101
-"M_2_yr","age35","필요했으나 받지 못함",405,5015,8.076
-"M_2_yr","age35","받지 못한 적 없음",4359,5015,86.919
-"M_2_yr","age35","진료 필요 없었음",54,5015,1.077
-"M_2_yr","age35","결측",197,5015,3.928
-"M_2_yr","candidate_pool","필요했으나 받지 못함",371,4488,8.266
-"M_2_yr","candidate_pool","받지 못한 적 없음",3965,4488,88.347
-"M_2_yr","candidate_pool","진료 필요 없었음",49,4488,1.092
-"M_2_yr","candidate_pool","결측",103,4488,2.295
-"M_2_yr","current_sample","필요했으나 받지 못함",335,3968,8.443
-"M_2_yr","current_sample","받지 못한 적 없음",3586,3968,90.373
-"M_2_yr","current_sample","진료 필요 없었음",47,3968,1.184
-"M_2_yr","current_sample","결측",0,3968,0
-"mt_nontrt","age35","미충족 없음",4359,4764,91.499
-"mt_nontrt","age35","미충족 있음",405,4764,8.501
-"mt_nontrt","age35","결측",0,4764,0
-"mt_nontrt","candidate_pool","미충족 없음",3965,4336,91.444
-"mt_nontrt","candidate_pool","미충족 있음",371,4336,8.556
-"mt_nontrt","candidate_pool","결측",0,4336,0
-"mt_nontrt","current_sample","미충족 없음",3586,3921,91.456
-"mt_nontrt","current_sample","미충족 있음",335,3921,8.544
-"mt_nontrt","current_sample","결측",0,3921,0
-"MH1_yr","age35","있음",571,5015,11.386
-"MH1_yr","age35","없음",4247,5015,84.686
-"MH1_yr","age35","결측",197,5015,3.928
-"MH1_yr","candidate_pool","있음",497,4488,11.074
-"MH1_yr","candidate_pool","없음",3888,4488,86.631
-"MH1_yr","candidate_pool","결측",103,4488,2.295
-"MH1_yr","current_sample","있음",445,3968,11.215
-"MH1_yr","current_sample","없음",3523,3968,88.785
-"MH1_yr","current_sample","결측",0,3968,0
-"MO1_wk","age35","있음",1511,5015,30.13
-"MO1_wk","age35","없음",3307,5015,65.942
-"MO1_wk","age35","결측",197,5015,3.928
-"MO1_wk","candidate_pool","있음",1353,4488,30.147
-"MO1_wk","candidate_pool","없음",3032,4488,67.558
-"MO1_wk","candidate_pool","결측",103,4488,2.295
-"MO1_wk","current_sample","있음",1233,3968,31.074
-"MO1_wk","current_sample","없음",2735,3968,68.926
-"MO1_wk","current_sample","결측",0,3968,0
-"tins","age35","지역",1740,5015,34.696
-"tins","age35","직장",3048,5015,60.778
-"tins","age35","의료급여",226,5015,4.506
-"tins","age35","결측",1,5015,0.02
-"tins","candidate_pool","지역",1558,4488,34.715
-"tins","candidate_pool","직장",2770,4488,61.72
-"tins","candidate_pool","의료급여",160,4488,3.565
-"tins","candidate_pool","결측",0,4488,0
-"tins","current_sample","지역",1396,3968,35.181
-"tins","current_sample","직장",2448,3968,61.694
-"tins","current_sample","의료급여",124,3968,3.125
-"tins","current_sample","결측",0,3968,0
-"npins","age35","가입",4120,5015,82.154
-"npins","age35","미가입",863,5015,17.208
-"npins","age35","결측",32,5015,0.638
-"npins","candidate_pool","가입",3770,4488,84.002
-"npins","candidate_pool","미가입",701,4488,15.619
-"npins","candidate_pool","결측",17,4488,0.379
-"npins","current_sample","가입",3379,3968,85.156
-"npins","current_sample","미가입",583,3968,14.693
-"npins","current_sample","결측",6,3968,0.151
-"HE_HP","age35","정상",1699,5015,33.878
-"HE_HP","age35","주의혈압",366,5015,7.298
-"HE_HP","age35","고혈압 전단계",777,5015,15.494
-"HE_HP","age35","고혈압",2106,5015,41.994
-"HE_HP","age35","결측",67,5015,1.336
-"HE_HP","candidate_pool","정상",1564,4488,34.848
-"HE_HP","candidate_pool","주의혈압",332,4488,7.398
-"HE_HP","candidate_pool","고혈압 전단계",710,4488,15.82
-"HE_HP","candidate_pool","고혈압",1870,4488,41.667
-"HE_HP","candidate_pool","결측",12,4488,0.267
-"HE_HP","current_sample","정상",1412,3968,35.585
-"HE_HP","current_sample","주의혈압",292,3968,7.359
-"HE_HP","current_sample","고혈압 전단계",627,3968,15.801
-"HE_HP","current_sample","고혈압",1635,3968,41.205
-"HE_HP","current_sample","결측",2,3968,0.05
-"HE_HCHOL","age35","없음",2856,4678,61.052
-"HE_HCHOL","age35","있음",1820,4678,38.906
-"HE_HCHOL","age35","결측",2,4678,0.043
-"HE_HCHOL","candidate_pool","없음",2735,4488,60.94
-"HE_HCHOL","candidate_pool","있음",1753,4488,39.06
-"HE_HCHOL","candidate_pool","결측",0,4488,0
-"HE_HCHOL","current_sample","없음",2406,3968,60.635
-"HE_HCHOL","current_sample","있음",1562,3968,39.365
-"HE_HCHOL","current_sample","결측",0,3968,0
-"HE_HTG","age35","없음",3730,4203,88.746
-"HE_HTG","age35","있음",472,4203,11.23
-"HE_HTG","age35","결측",1,4203,0.024
-"HE_HTG","candidate_pool","없음",3583,4038,88.732
-"HE_HTG","candidate_pool","있음",455,4038,11.268
-"HE_HTG","candidate_pool","결측",0,4038,0
-"HE_HTG","current_sample","없음",3203,3603,88.898
-"HE_HTG","current_sample","있음",400,3603,11.102
-"HE_HTG","current_sample","결측",0,3603,0
+"dm_fh","age35","없음","2907","5015","57.966"
+"dm_fh","age35","있음","1532","5015","30.548"
+"dm_fh","age35","모름","197","5015","3.928"
+"dm_fh","age35","결측","379","5015","7.557"
+"dm_fh","candidate_pool","없음","2682","4488","59.759"
+"dm_fh","candidate_pool","있음","1440","4488","32.086"
+"dm_fh","candidate_pool","모름","170","4488","3.788"
+"dm_fh","candidate_pool","결측","196","4488","4.367"
+"dm_fh","current_sample","없음","2474","3968","62.349"
+"dm_fh","current_sample","있음","1353","3968","34.098"
+"dm_fh","current_sample","모름","141","3968","3.553"
+"dm_fh","current_sample","결측","0","3968","0"
+"hp_fh","age35","없음","2110","5015","42.074"
+"hp_fh","age35","있음","2270","5015","45.264"
+"hp_fh","age35","모름","256","5015","5.105"
+"hp_fh","age35","결측","379","5015","7.557"
+"hp_fh","candidate_pool","없음","1946","4488","43.36"
+"hp_fh","candidate_pool","있음","2130","4488","47.46"
+"hp_fh","candidate_pool","모름","216","4488","4.813"
+"hp_fh","candidate_pool","결측","196","4488","4.367"
+"hp_fh","current_sample","없음","1779","3968","44.834"
+"hp_fh","current_sample","있음","2004","3968","50.504"
+"hp_fh","current_sample","모름","185","3968","4.662"
+"hp_fh","current_sample","결측","0","3968","0"
+"hl_fh","age35","없음","3253","5015","64.865"
+"hl_fh","age35","있음","795","5015","15.852"
+"hl_fh","age35","모름","588","5015","11.725"
+"hl_fh","age35","결측","379","5015","7.557"
+"hl_fh","candidate_pool","없음","3013","4488","67.135"
+"hl_fh","candidate_pool","있음","761","4488","16.956"
+"hl_fh","candidate_pool","모름","518","4488","11.542"
+"hl_fh","candidate_pool","결측","196","4488","4.367"
+"hl_fh","current_sample","없음","2812","3968","70.867"
+"hl_fh","current_sample","있음","721","3968","18.17"
+"hl_fh","current_sample","모름","435","3968","10.963"
+"hl_fh","current_sample","결측","0","3968","0"
+"ihd_fh","age35","없음","3889","5015","77.547"
+"ihd_fh","age35","있음","518","5015","10.329"
+"ihd_fh","age35","모름","229","5015","4.566"
+"ihd_fh","age35","결측","379","5015","7.557"
+"ihd_fh","candidate_pool","없음","3604","4488","80.303"
+"ihd_fh","candidate_pool","있음","486","4488","10.829"
+"ihd_fh","candidate_pool","모름","202","4488","4.501"
+"ihd_fh","candidate_pool","결측","196","4488","4.367"
+"ihd_fh","current_sample","없음","3353","3968","84.501"
+"ihd_fh","current_sample","있음","447","3968","11.265"
+"ihd_fh","current_sample","모름","168","3968","4.234"
+"ihd_fh","current_sample","결측","0","3968","0"
+"str_fh","age35","없음","3779","5015","75.354"
+"str_fh","age35","있음","724","5015","14.437"
+"str_fh","age35","모름","133","5015","2.652"
+"str_fh","age35","결측","379","5015","7.557"
+"str_fh","candidate_pool","없음","3499","4488","77.963"
+"str_fh","candidate_pool","있음","677","4488","15.085"
+"str_fh","candidate_pool","모름","116","4488","2.585"
+"str_fh","candidate_pool","결측","196","4488","4.367"
+"str_fh","current_sample","없음","3245","3968","81.779"
+"str_fh","current_sample","있음","626","3968","15.776"
+"str_fh","current_sample","모름","97","3968","2.445"
+"str_fh","current_sample","결측","0","3968","0"
+"DI1_dg","age35","없음","*","*","*"
+"DI1_dg","age35","있음","*","*","*"
+"DI1_dg","age35","결측","<5","*","*"
+"DI1_dg","candidate_pool","없음","*","*","*"
+"DI1_dg","candidate_pool","있음","*","*","*"
+"DI1_dg","candidate_pool","결측","0","*","*"
+"DI1_dg","current_sample","없음","*","*","*"
+"DI1_dg","current_sample","있음","*","*","*"
+"DI1_dg","current_sample","결측","0","*","*"
+"DI2_dg","age35","없음","*","*","*"
+"DI2_dg","age35","있음","*","*","*"
+"DI2_dg","age35","결측","<5","*","*"
+"DI2_dg","candidate_pool","없음","*","*","*"
+"DI2_dg","candidate_pool","있음","*","*","*"
+"DI2_dg","candidate_pool","결측","0","*","*"
+"DI2_dg","current_sample","없음","*","*","*"
+"DI2_dg","current_sample","있음","*","*","*"
+"DI2_dg","current_sample","결측","0","*","*"
+"DN1_dg","age35","없음","*","*","*"
+"DN1_dg","age35","있음","*","*","*"
+"DN1_dg","age35","결측","*","*","*"
+"DN1_dg","candidate_pool","없음","*","*","*"
+"DN1_dg","candidate_pool","있음","*","*","*"
+"DN1_dg","candidate_pool","결측","*","*","*"
+"DN1_dg","current_sample","없음","*","*","*"
+"DN1_dg","current_sample","있음","*","*","*"
+"DN1_dg","current_sample","결측","<5","*","*"
+"DI3_dg","age35","없음","4425","5015","88.235"
+"DI3_dg","age35","있음","116","5015","2.313"
+"DI3_dg","age35","결측","474","5015","9.452"
+"DI3_dg","candidate_pool","없음","4058","4488","90.419"
+"DI3_dg","candidate_pool","있음","104","4488","2.317"
+"DI3_dg","candidate_pool","결측","326","4488","7.264"
+"DI3_dg","current_sample","없음","3878","3968","97.732"
+"DI3_dg","current_sample","있음","90","3968","2.268"
+"DI3_dg","current_sample","결측","0","3968","0"
+"DI4_dg","age35","없음","4355","5015","86.839"
+"DI4_dg","age35","있음","183","5015","3.649"
+"DI4_dg","age35","결측","477","5015","9.511"
+"DI4_dg","candidate_pool","없음","3996","4488","89.037"
+"DI4_dg","candidate_pool","있음","163","4488","3.632"
+"DI4_dg","candidate_pool","결측","329","4488","7.331"
+"DI4_dg","current_sample","없음","3816","3968","96.169"
+"DI4_dg","current_sample","있음","152","3968","3.831"
+"DI4_dg","current_sample","결측","0","3968","0"
+"D_1_1","age35","매우 좋음","211","5015","4.207"
+"D_1_1","age35","좋음","1114","5015","22.213"
+"D_1_1","age35","보통","2365","5015","47.159"
+"D_1_1","age35","나쁨","758","5015","15.115"
+"D_1_1","age35","매우 나쁨","124","5015","2.473"
+"D_1_1","age35","결측","443","5015","8.833"
+"D_1_1","candidate_pool","매우 좋음","192","4488","4.278"
+"D_1_1","candidate_pool","좋음","1027","4488","22.883"
+"D_1_1","candidate_pool","보통","2195","4488","48.908"
+"D_1_1","candidate_pool","나쁨","674","4488","15.018"
+"D_1_1","candidate_pool","매우 나쁨","99","4488","2.206"
+"D_1_1","candidate_pool","결측","301","4488","6.707"
+"D_1_1","current_sample","매우 좋음","188","3968","4.738"
+"D_1_1","current_sample","좋음","986","3968","24.849"
+"D_1_1","current_sample","보통","2078","3968","52.369"
+"D_1_1","current_sample","나쁨","631","3968","15.902"
+"D_1_1","current_sample","매우 나쁨","85","3968","2.142"
+"D_1_1","current_sample","결측","0","3968","0"
+"D_2_1","age35","있음","921","5015","18.365"
+"D_2_1","age35","없음","3651","5015","72.802"
+"D_2_1","age35","결측","443","5015","8.833"
+"D_2_1","candidate_pool","있음","821","4488","18.293"
+"D_2_1","candidate_pool","없음","3366","4488","75"
+"D_2_1","candidate_pool","결측","301","4488","6.707"
+"D_2_1","current_sample","있음","768","3968","19.355"
+"D_2_1","current_sample","없음","3200","3968","80.645"
+"D_2_1","current_sample","결측","0","3968","0"
+"LQ4_00","age35","있음","659","5015","13.141"
+"LQ4_00","age35","없음","4154","5015","82.832"
+"LQ4_00","age35","결측","202","5015","4.028"
+"LQ4_00","candidate_pool","있음","575","4488","12.812"
+"LQ4_00","candidate_pool","없음","3808","4488","84.848"
+"LQ4_00","candidate_pool","결측","105","4488","2.34"
+"LQ4_00","current_sample","있음","508","3968","12.802"
+"LQ4_00","current_sample","없음","3460","3968","87.198"
+"LQ4_00","current_sample","결측","0","3968","0"
+"BH1","age35","받음","*","*","*"
+"BH1","age35","받지 않음","*","*","*"
+"BH1","age35","결측","*","*","*"
+"BH1","candidate_pool","받음","*","*","*"
+"BH1","candidate_pool","받지 않음","*","*","*"
+"BH1","candidate_pool","결측","*","*","*"
+"BH1","current_sample","받음","*","*","*"
+"BH1","current_sample","받지 않음","*","*","*"
+"BH1","current_sample","결측","<5","*","*"
+"BH2_61","age35","받음","*","*","*"
+"BH2_61","age35","받지 않음","*","*","*"
+"BH2_61","age35","결측","*","*","*"
+"BH2_61","candidate_pool","받음","*","*","*"
+"BH2_61","candidate_pool","받지 않음","*","*","*"
+"BH2_61","candidate_pool","결측","*","*","*"
+"BH2_61","current_sample","받음","*","*","*"
+"BH2_61","current_sample","받지 않음","*","*","*"
+"BH2_61","current_sample","결측","<5","*","*"
+"M_2_yr","age35","필요했으나 받지 못함","405","5015","8.076"
+"M_2_yr","age35","받지 못한 적 없음","4359","5015","86.919"
+"M_2_yr","age35","진료 필요 없었음","54","5015","1.077"
+"M_2_yr","age35","결측","197","5015","3.928"
+"M_2_yr","candidate_pool","필요했으나 받지 못함","371","4488","8.266"
+"M_2_yr","candidate_pool","받지 못한 적 없음","3965","4488","88.347"
+"M_2_yr","candidate_pool","진료 필요 없었음","49","4488","1.092"
+"M_2_yr","candidate_pool","결측","103","4488","2.295"
+"M_2_yr","current_sample","필요했으나 받지 못함","335","3968","8.443"
+"M_2_yr","current_sample","받지 못한 적 없음","3586","3968","90.373"
+"M_2_yr","current_sample","진료 필요 없었음","47","3968","1.184"
+"M_2_yr","current_sample","결측","0","3968","0"
+"mt_nontrt","age35","미충족 없음","4359","4764","91.499"
+"mt_nontrt","age35","미충족 있음","405","4764","8.501"
+"mt_nontrt","age35","결측","0","4764","0"
+"mt_nontrt","candidate_pool","미충족 없음","3965","4336","91.444"
+"mt_nontrt","candidate_pool","미충족 있음","371","4336","8.556"
+"mt_nontrt","candidate_pool","결측","0","4336","0"
+"mt_nontrt","current_sample","미충족 없음","3586","3921","91.456"
+"mt_nontrt","current_sample","미충족 있음","335","3921","8.544"
+"mt_nontrt","current_sample","결측","0","3921","0"
+"MH1_yr","age35","있음","571","5015","11.386"
+"MH1_yr","age35","없음","4247","5015","84.686"
+"MH1_yr","age35","결측","197","5015","3.928"
+"MH1_yr","candidate_pool","있음","497","4488","11.074"
+"MH1_yr","candidate_pool","없음","3888","4488","86.631"
+"MH1_yr","candidate_pool","결측","103","4488","2.295"
+"MH1_yr","current_sample","있음","445","3968","11.215"
+"MH1_yr","current_sample","없음","3523","3968","88.785"
+"MH1_yr","current_sample","결측","0","3968","0"
+"MO1_wk","age35","있음","1511","5015","30.13"
+"MO1_wk","age35","없음","3307","5015","65.942"
+"MO1_wk","age35","결측","197","5015","3.928"
+"MO1_wk","candidate_pool","있음","1353","4488","30.147"
+"MO1_wk","candidate_pool","없음","3032","4488","67.558"
+"MO1_wk","candidate_pool","결측","103","4488","2.295"
+"MO1_wk","current_sample","있음","1233","3968","31.074"
+"MO1_wk","current_sample","없음","2735","3968","68.926"
+"MO1_wk","current_sample","결측","0","3968","0"
+"tins","age35","지역","*","*","*"
+"tins","age35","직장","*","*","*"
+"tins","age35","의료급여","*","*","*"
+"tins","age35","결측","<5","*","*"
+"tins","candidate_pool","지역","*","*","*"
+"tins","candidate_pool","직장","*","*","*"
+"tins","candidate_pool","의료급여","*","*","*"
+"tins","candidate_pool","결측","0","*","*"
+"tins","current_sample","지역","*","*","*"
+"tins","current_sample","직장","*","*","*"
+"tins","current_sample","의료급여","*","*","*"
+"tins","current_sample","결측","0","*","*"
+"npins","age35","가입","4120","5015","82.154"
+"npins","age35","미가입","863","5015","17.208"
+"npins","age35","결측","32","5015","0.638"
+"npins","candidate_pool","가입","3770","4488","84.002"
+"npins","candidate_pool","미가입","701","4488","15.619"
+"npins","candidate_pool","결측","17","4488","0.379"
+"npins","current_sample","가입","3379","3968","85.156"
+"npins","current_sample","미가입","583","3968","14.693"
+"npins","current_sample","결측","6","3968","0.151"
+"HE_HP","age35","정상","*","*","*"
+"HE_HP","age35","주의혈압","*","*","*"
+"HE_HP","age35","고혈압 전단계","*","*","*"
+"HE_HP","age35","고혈압","*","*","*"
+"HE_HP","age35","결측","*","*","*"
+"HE_HP","candidate_pool","정상","*","*","*"
+"HE_HP","candidate_pool","주의혈압","*","*","*"
+"HE_HP","candidate_pool","고혈압 전단계","*","*","*"
+"HE_HP","candidate_pool","고혈압","*","*","*"
+"HE_HP","candidate_pool","결측","*","*","*"
+"HE_HP","current_sample","정상","*","*","*"
+"HE_HP","current_sample","주의혈압","*","*","*"
+"HE_HP","current_sample","고혈압 전단계","*","*","*"
+"HE_HP","current_sample","고혈압","*","*","*"
+"HE_HP","current_sample","결측","<5","*","*"
+"HE_HCHOL","age35","없음","*","*","*"
+"HE_HCHOL","age35","있음","*","*","*"
+"HE_HCHOL","age35","결측","<5","*","*"
+"HE_HCHOL","candidate_pool","없음","*","*","*"
+"HE_HCHOL","candidate_pool","있음","*","*","*"
+"HE_HCHOL","candidate_pool","결측","0","*","*"
+"HE_HCHOL","current_sample","없음","*","*","*"
+"HE_HCHOL","current_sample","있음","*","*","*"
+"HE_HCHOL","current_sample","결측","0","*","*"
+"HE_HTG","age35","없음","*","*","*"
+"HE_HTG","age35","있음","*","*","*"
+"HE_HTG","age35","결측","<5","*","*"
+"HE_HTG","candidate_pool","없음","*","*","*"
+"HE_HTG","candidate_pool","있음","*","*","*"
+"HE_HTG","candidate_pool","결측","0","*","*"
+"HE_HTG","current_sample","없음","*","*","*"
+"HE_HTG","current_sample","있음","*","*","*"
+"HE_HTG","current_sample","결측","0","*","*"

@@ -130,11 +130,36 @@ merge_candidate_reviews <- function(zip_path=NULL,out_dir="reports/candidate_int
     x<-as.numeric(raw[[v]]);code<-switch(v,EC_stt_1=8,EC_wht_0=8,EC_wht_23=888,EC_wht_5=88,EC_pedu_1=88,BS8_2=8)
     do.call(rbind,lapply(names(scopes),function(s) data.frame(source_variable=v,scope=s,
       denominator=sum(scopes[[s]]),n_structural_nonapp=sum(scopes[[s]] & x %in% code),
-      n_unknown=sum(scopes[[s]] & x %in% c(9,99,999)),n_raw_na=sum(scopes[[s]] & is.na(x)))))
+      n_unknown=sum(scopes[[s]] & x %in% candidate_unknown_code(v)),n_raw_na=sum(scopes[[s]] & is.na(x)))))
   }))
   dir.create(out_dir,recursive=TRUE,showWarnings=FALSE)
   save<-function(x,f) write.csv(x,file.path(out_dir,f),row.names=FALSE,fileEncoding="UTF-8")
-  save(catalog,"combined_candidate_list.csv");save(coverage,"coverage_by_candidate.csv");save(dup,"exact_duplicates.csv")
+  hp<-candidate_profile(h,scopes)
+  # 가족력·건강 표와 같은 가림 후보를 사용해 표 사이의 역산도 방지한다.
+  hc<-do.call(rbind,lapply(names(h),function(id) {
+    if(h[[id]]$spec$kind!="categorical") return(NULL)
+    do.call(rbind,lapply(scopes,function(i) {
+      x<-h[[id]]$x[i & h[[id]]$eligible]
+      tb<-table(factor(x,levels=unname(h[[id]]$spec$codes)),useNA="always")
+      data.frame(candidate=id,n=as.integer(tb))
+    }))
+  }))
+  hp_blocked<-union(candidate_small_ids(hp,"candidate",c("n_eligible","n_ineligible","n_eligibility_unknown","n_valid","n_missing")),
+    candidate_small_ids(hc,"candidate","n"))
+  coverage$candidate<-sub("^[^:]+:","",coverage$key)
+  blocked<-union(hp_blocked,candidate_small_ids(coverage,"candidate",c("n_available","n_unavailable")))
+  public_coverage<-candidate_mask_block(coverage,"candidate",blocked,c("n_available","n_unavailable"),"pct_unavailable")
+  public_restriction<-restriction
+  public_restriction$n_unknown_or_NA<-restriction$n_unknown+restriction$n_raw_na
+  public_restriction<-public_restriction[,setdiff(names(public_restriction),c("n_unknown","n_raw_na"))]
+  rb<-candidate_small_ids(public_restriction,"source_variable",c("n_structural_nonapp","n_unknown_or_NA"))
+  public_restriction<-candidate_mask_block(public_restriction,"source_variable",rb,c("n_structural_nonapp","n_unknown_or_NA"))
+  summaries<-do.call(rbind,summaries);flows<-do.call(rbind,flows)
+  sc_counts<-c("n_remaining","n_excluded","sum_individual_missing","overlapping_missing_counts")
+  sb<-candidate_scenario_blocks(summaries)
+  public_summaries<-candidate_mask_block(summaries,"scenario",sb,sc_counts)
+  public_dup<-candidate_mask_block(dup,"candidate",blocked,c("n_both","n_missing_pattern_difference","n_value_disagree"))
+  save(catalog,"combined_candidate_list.csv");save(public_coverage,"coverage_by_candidate.csv");save(public_dup,"exact_duplicates.csv")
   concepts<-data.frame(
     candidates=c("tins / npins (세은·조은)","ho_incm / incm / ho_incm5 / ainc","edu / educ",
       "marri_1 / marri_2","occp / EC1_1 / EC_occp","cfam / genertn",
@@ -155,9 +180,16 @@ merge_candidate_reviews <- function(zip_path=NULL,out_dir="reports/candidate_int
     action=c("통합 시 각각 한 번만 계산",rep("개념·실제 연관성·추정 계수 부담을 공동 검토; 이 표로 자동 삭제하지 않음",17)),
     stringsAsFactors=FALSE)
   save(concepts,"concept_overlap_review.csv")
-  save(do.call(rbind,summaries),"sample_scenarios.csv");save(do.call(rbind,flows),"sequential_exclusions.csv")
-  save(do.call(rbind,members),"scenario_members.csv");save(restriction,"target_restrictions.csv")
+  save(public_summaries,"sample_scenarios.csv")
+  # 단계별 제외는 작은 차이가 많으므로 로컬에만 두고 최종 집계만 공개한다.
+  unlink(file.path(out_dir,"sequential_exclusions.csv"))
+  private_dir<-file.path(out_dir,"local");dir.create(private_dir,recursive=TRUE,showWarnings=FALSE)
+  private<-list(coverage_by_candidate.csv=coverage,target_restrictions.csv=restriction,
+    sample_scenarios.csv=summaries,sequential_exclusions.csv=flows)
+  for(f in names(private)) write.csv(private[[f]],file.path(private_dir,f),row.names=FALSE,fileEncoding="UTF-8")
+  save(do.call(rbind,members),"scenario_members.csv");save(public_restriction,"target_restrictions.csv")
   message("세 사람 후보 통합: 76행, 같은 원변수 중복 2쌍, 후보 ID 74개. 최종 채택 목록 아님.")
-  invisible(list(catalog=catalog,coverage=coverage,duplicates=dup,scenarios=do.call(rbind,summaries),
+  invisible(list(catalog=catalog,coverage=coverage,duplicates=dup,scenarios=summaries,
+    restrictions=restriction,flows=flows,blocked=blocked,public_scenarios=public_summaries,
     values=values,scopes=scopes)) # 개인별 값은 저장하지 않는다.
 }

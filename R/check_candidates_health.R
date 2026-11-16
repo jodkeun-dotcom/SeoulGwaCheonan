@@ -3,6 +3,7 @@
 if (dir.exists(".Rlib")) .libPaths(c(normalizePath(".Rlib"), .libPaths()))
 source("R/read_knhanes_2024.R", encoding = "UTF-8")
 source("R/make_analysis_data.R", encoding = "UTF-8")
+source("R/candidate_publication.R", encoding = "UTF-8")
 
 health_candidate_specs <- function() {
   guide <- "https://knhanes.kdca.go.kr/knhanes/dataAnlsGd/utztnGd.do"
@@ -162,10 +163,18 @@ check_candidates_health <- function(zip_path=NULL,out_dir="reports/candidates_he
   }
   dir.create(out_dir,recursive=TRUE,showWarnings=FALSE)
   save<-function(x,f) write.csv(x,file.path(out_dir,f),row.names=FALSE,fileEncoding="UTF-8")
-  save(info,"candidate_list.csv");save(profile,"missingness.csv")
-  save(do.call(rbind,cats),"category_counts.csv");save(do.call(rbind,cont),"continuous_summary.csv")
+  cats<-do.call(rbind,cats);cont<-do.call(rbind,cont)
+  public<-health_public_tables(profile,cats,cont)
+  save(info,"candidate_list.csv");save(public$profile,"missingness.csv")
+  save(public$categories,"category_counts.csv");save(public$continuous,"continuous_summary.csv")
+  # 정확한 집계는 local/에만 저장한다. 개인별 자료는 포함하지 않는다.
+  private_dir<-file.path(out_dir,"local");dir.create(private_dir,recursive=TRUE,showWarnings=FALSE)
+  for(f in c("missingness.csv","category_counts.csv","continuous_summary.csv")) {
+    x<-switch(f,missingness.csv=profile,category_counts.csv=cats,continuous_summary.csv=cont)
+    write.csv(x,file.path(private_dir,f),row.names=FALSE,fileEncoding="UTF-8")
+  }
   stopifnot(all(profile$n_scope==profile$n_eligible+profile$n_ineligible+profile$n_eligibility_unknown),
     all(profile$n_eligible==profile$n_valid+profile$n_missing))
   message("조은 후보 29개 점검 완료: ",out_dir)
-  invisible(list(info=info,profile=profile,values=values,a=a)) # 개인별 values/a는 저장·업로드하지 않는다.
+  invisible(list(info=info,profile=profile,values=values,a=a,categories=cats,continuous=cont,public=public)) # 개인별 values/a는 저장·업로드하지 않는다.
 }
