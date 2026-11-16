@@ -1,0 +1,16 @@
+"variable_1","variable_2","weighted_cramers_v","rao_scott_p"
+"obesity_type","sex",0.191,1.41e-21
+"obesity_type","dm_fh",0.04,0.121
+"obesity_type","pa_aerobic",0.059,0.0148
+"obesity_type","smk3",0.104,4.47e-10
+"obesity_type","dr_month",0.068,0.0019
+"sex","dm_fh",0.046,0.0221
+"sex","pa_aerobic",0.033,0.0705
+"sex","smk3",0.671,2.96e-113
+"sex","dr_month",0.27,3.03e-43
+"dm_fh","pa_aerobic",0.027,0.395
+"dm_fh","smk3",0.024,0.499
+"dm_fh","dr_month",0.009,0.893
+"pa_aerobic","smk3",0.039,0.128
+"pa_aerobic","dr_month",0.087,1.53e-06
+"smk3","dr_month",0.273,6.71e-39

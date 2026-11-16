@@ -1,0 +1,8 @@
+"variable","df","weighted_gvif","adjusted_gvif"
+"obesity_type",3,1.083,1.013
+"age",1,1.151,1.073
+"sex",1,1.891,1.375
+"dm_fh",2,1.02,1.005
+"pa_aerobic",1,1.037,1.018
+"smk3",2,1.892,1.173
+"dr_month",1,1.172,1.083

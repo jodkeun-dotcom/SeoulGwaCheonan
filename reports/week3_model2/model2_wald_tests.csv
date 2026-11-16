@@ -1,0 +1,4 @@
+"test","coefficients","F","numerator_df","denominator_df","p"
+"주 가설: 비만 유형 전체(계수 3개 모두 0)","obesity_typeBMI 비만 아님·복부비만 아님; obesity_typeBMI 비만·복부비만 아님; obesity_typeBMI 비만·복부비만",67.548,3,148,1.42e-27
+"§6 모형 1→2: 가족력 4·신체활동 1·흡연 2·음주 1 계수 모두 0","dm_fh있음:1; dm_fh있음:2; dm_fh모름:1; dm_fh모름:2; pa_aerobic미실천; smk3과거흡연; smk3현재흡연; dr_month월간음주",21.927,8,148,9.1e-22
+"보조: 가족력 4개 계수 모두 0","dm_fh있음:1; dm_fh있음:2; dm_fh모름:1; dm_fh모름:2",39.999,4,148,1.1e-22
