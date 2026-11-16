@@ -56,6 +56,13 @@ finalize_candidates <- function(out_dir = file.path("reports", "candidate_final"
   n_coef <- vapply(names(final), function(k) if (is.factor(final[[k]])) nlevels(final[[k]]) - 1L else 1L, integer(1))
   n_coef[["dm_fh"]] <- 2L * n_coef[["dm_fh"]]                 # 부분 비례오즈: 가족력 2대비 × 두 경계
   spec$n_coef <- unname(n_coef)
+  spec$evidence <- c("연구 질문", "기존 분석·선행연구 P1·P3 보정", "기존 분석·선행연구 P1·P3 보정",
+    "기존 분석·선행연구 P3 Covariates", "기존 분석·선행연구 P3 교육 4범주", "선행연구 P1 혼인 공변량",
+    "팀 탐색 제안(논문 근거 미확인)", "선행연구 P1 직업·경제활동 공변량", "팀 탐색 제안(논문 근거 미확인)",
+    "팀 탐색 제안(논문 근거 미확인)", "기존 분석·선행연구 P3 가족력(복합) 참고", "기존 분석·선행연구 P1·P3 흡연",
+    "선행연구 P3 음주(1회 5잔 이상) 영역. 절단값은 지침서 42쪽", "기존 분석·선행연구 P3 신체활동",
+    "지침서 42쪽 공식 지표. 논문 근거 미확인", "팀 탐색 제안(논문 근거 미확인)", "선행연구 P3 수면 7–8시간",
+    "선행연구 P1 스트레스 보정", "지침서 42쪽 공식 지표. 논문 근거 미확인")
 
   # 2. 새 공통표본(후보 모집단 4,488명 중 19개 모두 유효) ------------------------------------------
   mask <- function(n) ifelse(n %in% 1:4, "<5", format(n, big.mark = ",", trim = TRUE))
@@ -107,7 +114,9 @@ finalize_candidates <- function(out_dir = file.path("reports", "candidate_final"
   cat76 <- cat76[order(match(cat76$owner, c("세은", "민서", "조은")), cat76$candidate), ]
 
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
-  save <- function(d, f) utils::write.csv(d, file.path(out_dir, f), row.names = FALSE, fileEncoding = "UTF-8")
+  # 운영체제와 상관없이 같은 파일이 나오도록 줄바꿈을 LF로 고정한다(바이너리 연결은 줄바꿈 변환 없음).
+  save <- function(d, f) { con <- file(file.path(out_dir, f), open = "wb"); on.exit(close(con))
+    utils::write.csv(d, con, row.names = FALSE) }
   save(spec, "final_candidate_list.csv"); save(cat76, "all_candidate_decisions.csv")
   save(flow, "sample_flow.csv"); save(marg, "missing_by_variable.csv")
   save(counts, "final_sample_category_counts.csv"); save(cont, "final_sample_continuous.csv")
@@ -160,7 +169,9 @@ read_candidate_decisions <- function() {
       "LQ4_00", "BH1", "BH2_61", "M_2_yr", "mt_nontrt", "MH1_yr", "MO1_wk", "npins", "HE_HP", "HE_sbp", "HE_dbp",
       "HE_HCHOL", "HE_HTG", "HE_chol", "HE_HDL_st2", "HE_TG", "mh_counsel"),
     `대상 제한(해당자만 응답)` = c("shs_work", "EC_stt_1", "EC_wht_0", "EC_wht_23", "EC_wht_5", "EC_pedu_1"),
-    `근거 미확인·보류` = c("hp_fh", "hl_fh", "ihd_fh", "str_fh", "shs_home", "shs_public", "house", "live_t"))
+    `보류: 당뇨병 가족력이 이미 있고 질환별 추가 근거 없음(P3는 여러 질환을 합친 가족력)` = c("hp_fh", "hl_fh", "ihd_fh", "str_fh"),
+    `보류: 직접 흡연(smk3)과 같은 영역이고 코드 해석(BS9_2 2·3) 미확인` = c("shs_home", "shs_public"),
+    `보류: 소득·수급·지역과 같은 사회경제 정보가 겹침` = c("house", "live_t"))
   d <- rbind(data.frame(candidate = names(final_keys), final = "최종 후보", reason = paste("최종 변수", final_keys)),
     do.call(rbind, lapply(names(out), function(r) data.frame(candidate = out[[r]], final = "제외", reason = r))))
   stopifnot(!anyDuplicated(d$candidate))
@@ -173,8 +184,8 @@ write_final_readme <- function(out_dir, spec, cat76, flow, marg, counts, cont, s
     c(paste0("| ", paste(names(d), collapse = " | "), " |"), paste0("|", strrep("---|", ncol(d))),
       apply(d, 1, function(r) paste0("| ", paste(r, collapse = " | "), " |")))
   }
-  sp <- spec[, c("label", "role", "existing", "coding", "n_coef", "reason")]
-  names(sp) <- c("변수", "역할", "기존·새", "코딩(기준 범주)", "계수 수", "넣는 이유")
+  sp <- spec[, c("label", "role", "existing", "coding", "n_coef", "reason", "evidence")]
+  names(sp) <- c("변수", "역할", "기존·새", "코딩(기준 범주)", "계수 수", "넣는 이유", "근거")
   ex <- cat76[cat76$final == "제외", ]
   ex_sum <- aggregate(candidate ~ reason, ex, function(x) paste(unique(x), collapse = ", "))
   names(ex_sum) <- c("제외 사유", "후보")
@@ -188,7 +199,7 @@ write_final_readme <- function(out_dir, spec, cat76, flow, marg, counts, cont, s
     "2. 비만이나 당뇨의 결과일 수 있는 변수(동반 질환 진단, 혈압·지질 수치, 주관적 건강, 의료이용 등)는 보정하면 비만 효과의 일부를 지울 수 있어 넣지 않는다.",
     "3. 해당자만 응답하는 대상 제한 문항(직장·취업자 전용, 공복 조건, 의료 필요자, 64세 이하 문항)은 넣지 않는다. 비해당을 '없음'으로 바꾸지 않는다.",
     "4. 다른 후보로 만든 지표(구성상 중복)는 대표 지표 하나만 넣는다. 같은 영역의 다른 측면(유산소·근력·좌식, 스트레스·우울)은 따로 본다.",
-    "5. 선행연구나 지침서로 근거를 확인하지 못한 후보는 이번에는 보류한다.", "",
+    "5. 선행연구 근거는 후보마다 '근거' 열에 따로 표시했다. 논문 근거를 확인하지 못한 후보(1인 가구·동/읍면·기초생활수급·근력운동·좌식시간·우울)도 1–4 기준을 통과하고 이미 들어간 변수와 정보가 겹치지 않으면 **탐색 후보**로 포함했다. 반대로 같은 영역에 대표 변수가 이미 있거나 정의 해석이 불확실한 후보는 보류했다(5절).", "",
     "## 2. 최종 후보 19개 (비만 유형 포함)", "", md(sp), "",
     paste0("- 기울기 계수 합계 ", slopes, "개(가족력은 두 경계별 4개). 새 공통표본으로 원자료 전체 설계를 subset한 설계 자유도는 ", design_df, "이고, 3주차 §6 규칙(설계 자유도 − 기울기 수)으로 계산한 추론 자유도는 약 ", df, "이다. 이는 계수 수의 사전 집계에 따른 참고 계산이며, 실제 적합 가능성과 추론 자유도는 시작 모형 적합·검정 방법에서 후속 점검한다."),
     "- 기존 9개 변수 중 8개는 그대로 포함된다. 음주만 월간음주 대신 고위험음주를 쓴다(구성상 중복이라 하나만 선택).",
@@ -206,8 +217,12 @@ write_final_readme <- function(out_dir, spec, cat76, flow, marg, counts, cont, s
     "## 결정 기록 (실행 전)", "",
     "- 음주: 고위험음주(양·빈도 결합 공식 지표). 저소득 지표: 기초생활수급(건강보험 종류는 의료이용 경계·혼합 코드라 제외).",
     "- 좌식시간 포함(신체활동과 다른 측면, 추가 결측 40명 수준). 수면은 P3의 적정 수면 7–8시간 기준 3범주.",
-    "- 고혈압·이상지질혈증 등 다른 가족력, 간접흡연, 주택소유·주택형태는 근거 미확인으로 보류.",
+    "- 보류: 다른 가족력 4개(당뇨병 가족력이 이미 있고 P3는 여러 질환을 합친 가족력만 사용), 간접흡연 2개(직접 흡연과 같은 영역, BS9_2 코드 2·3 해석 미확인), 주택소유·주택형태(소득·수급·지역과 사회경제 정보 겹침). 근거가 없다는 이유만으로 뺀 것이 아니다.",
+    "- 비교용 기존 모형 3은 같은 새 표본(3,914명)에서 **원래 정의(월간음주 포함 9개 변수)**로 재적합한다.",
     "- 팀원이 다른 의견이 있으면 회귀 실행 전에 이 문서를 고친다.", "",
+    "## 해석 주의", "",
+    "- 단면자료라 일부 보정변수(우울·스트레스·수면·무직·기초생활수급 등)는 당뇨병의 원인이 아니라 결과일 수 있다. 기준 2는 명백히 결과일 가능성이 큰 변수(동반 질환 진단·검사 수치·의료이용 등)만 뺐고, 남긴 변수의 시간 순서는 확인할 수 없다는 점을 해석·한계에 적는다.", "",
+    "## 재현 검사", "", "```r", "source(\"tests/test_candidate_final.R\", encoding = \"UTF-8\")", "```", "",
     "## 재실행", "", "```r", "source(\"R/finalize_candidates.R\", encoding = \"UTF-8\")", "finalize_candidates()", "```")
-  writeLines(rep, file.path(out_dir, "README.md"), useBytes = TRUE)
+  con <- file(file.path(out_dir, "README.md"), open = "wb"); on.exit(close(con)); writeLines(enc2utf8(rep), con, useBytes = TRUE)
 }
