@@ -1,0 +1,3 @@
+"candidate","key_1","key_2","n_both","n_missing_pattern_difference","n_value_disagree","action"
+"tins","조은:tins","세은:tins","*","0","0","같은 원변수: 통합 시 1개로 계산"
+"npins","조은:npins","세은:npins","4983","0","0","같은 원변수: 통합 시 1개로 계산"

@@ -1,0 +1,39 @@
+# 실행: Rscript tests/test_candidate_integration.R
+# 혼합형 통계 셀의 절대 허용오차(1e-10), 인원·가림·NA 엄격 비교 및 기존 재현 검사.
+# Mac에서 보고된 Windows 끝자리 차이를 재현. 실제 Windows R 재확인은 별도.
+
+Loaded 2024 data. Diabetes-stage column: HE_DM_HbA1c. Review labels and missing values before analysis.
+조은 후보 29개 점검 완료: /var/folders/2t/2dn3mq815gnddf54sy769vl80000gn/T//Rtmp0rxZJZ/health_159d659810b57
+Loaded 2024 data. Diabetes-stage column: HE_DM_HbA1c. Review labels and missing values before analysis.
+Loaded 2024 data. Diabetes-stage column: HE_DM_HbA1c. Review labels and missing values before analysis.
+민서 후보 변수 정리 완료: /var/folders/2t/2dn3mq815gnddf54sy769vl80000gn/T//Rtmp0rxZJZ/lifestyle_review_159d66014c2dc (후보 20개)
+세 사람 후보 통합: 76행, 같은 원변수 중복 2쌍, 후보 ID 74개. 최종 채택 목록 아님.
+Loaded 2024 data. Diabetes-stage column: HE_DM_HbA1c. Review labels and missing values before analysis.
+Loaded 2024 data. Diabetes-stage column: HE_DM_HbA1c. Review labels and missing values before analysis.
+민서 후보 변수 정리 완료: /var/folders/2t/2dn3mq815gnddf54sy769vl80000gn/T//Rtmp0rxZJZ/lifestyle_review_159d62c087729 (후보 20개)
+PASS: 혼합형 통계 열의 숫자 허용오차·가림/인원/결측 엄격 비교, 가족력·기존 규칙, 결측 겹침·제외순서, LF/CRLF 내용 해시·실제 후보값 일치·내용 변경 탐지, 공개 CSV 11개 재현, 3분모, 중복 원변수, 대상 제한, 근로시간 999 코드, 소수 인원·보완 가림, 단계별 제외 로컬 보관
+
+# 실행환경
+R version 4.6.1 (2026-06-24)
+Platform: aarch64-apple-darwin23
+Running under: macOS Tahoe 26.6.2
+
+Matrix products: default
+BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] C.UTF-8/C.UTF-8/C.UTF-8/C/C.UTF-8/C.UTF-8
+
+time zone: Asia/Seoul
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+loaded via a namespace (and not attached):
+ [1] readr_2.2.0     compiler_4.6.1  R6_2.6.1        magrittr_2.0.5 
+ [5] cli_3.6.6       hms_1.1.4       tools_4.6.1     pillar_1.11.1  
+ [9] haven_2.5.5     glue_1.8.1      tibble_3.3.1    vctrs_0.7.3    
+[13] tzdb_0.5.0      forcats_1.0.1   lifecycle_1.0.5 pkgconfig_2.0.3
+[17] rlang_1.3.0    
