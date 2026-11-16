@@ -1,6 +1,21 @@
 # #32: 실제 원자료·고정 집계 재현 및 표본 감소 계산의 독립 점검.
 local({
   source("R/merge_candidate_reviews.R",encoding="UTF-8")
+  source("tests/helpers/candidate_csv_comparison.R",encoding="UTF-8")
+  # Windows 보고 사례: *가 섞인 sd 열은 문자형으로 읽혀도 끝자리 차이를 허용해야 한다.
+  floating<-data.frame(candidate=c("a","b","c","d"),n_valid=c("100","*","<5",NA),
+    sd=c("41.7928509703009","*","<5",NA),stringsAsFactors=FALSE)
+  other<-floating;other$sd[1]<-"41.7928509703008"
+  candidate_assert_csv_equal(other,floating,"소수점 끝자리 재현")
+  must_reject<-function(x,y) !is.null(tryCatch({candidate_assert_csv_equal(x,y);NULL},error=function(e) conditionMessage(e)))
+  other<-floating;other$sd[1]<-"41.792851"
+  stopifnot(must_reject(other,floating))
+  other<-floating;other$sd[2]<-"<5"
+  stopifnot(must_reject(other,floating))
+  other<-floating;other$n_valid[1]<-"101"
+  stopifnot(must_reject(other,floating))
+  other<-floating;other$sd[4]<-"0"
+  stopifnot(must_reject(other,floating))
   m<-rbind(c(0,0,8),c(0,9,0),c(1,9,NA),c(0,NA,0),c(NA,NA,NA))
   stopifnot(identical(health_family(m),c("없음","모름","있음",NA_character_,NA_character_)))
   toy<-list(a=c(1,NA,1,NA),b=c(1,NA,NA,1))
@@ -25,7 +40,7 @@ local({
     for(f in list.files(file.path("reports",root),pattern="[.]csv$")) {
       a<-read.csv(file.path(dest,f),fileEncoding="UTF-8",check.names=FALSE)
       b<-read.csv(file.path("reports",root,f),fileEncoding="UTF-8",check.names=FALSE)
-      stopifnot(isTRUE(all.equal(a,b,tolerance=1e-10,check.attributes=FALSE)))
+      candidate_assert_csv_equal(a,b,label=paste(root,f,sep="/"),tolerance=1e-10)
     }
   }
   stopifnot(nrow(h$info)==29L,nrow(z$catalog)==76L,length(unique(z$catalog$candidate))==74L,
@@ -111,5 +126,5 @@ local({
     dif<-abs(outer(remain,remain,`-`))
     stopifnot(!any(dif>0 & dif<5,na.rm=TRUE))
   }
-  cat("PASS: 가족력·기존 규칙, 결측 겹침·제외순서, LF/CRLF 내용 해시·실제 후보값 일치·내용 변경 탐지, 공개 CSV 11개 재현, 3분모, 중복 원변수, 대상 제한, 근로시간 999 코드, 소수 인원·보완 가림, 단계별 제외 로컬 보관\n")
+  cat("PASS: 혼합형 통계 열의 숫자 허용오차·가림/인원/결측 엄격 비교, 가족력·기존 규칙, 결측 겹침·제외순서, LF/CRLF 내용 해시·실제 후보값 일치·내용 변경 탐지, 공개 CSV 11개 재현, 3분모, 중복 원변수, 대상 제한, 근로시간 999 코드, 소수 인원·보완 가림, 단계별 제외 로컬 보관\n")
 })
