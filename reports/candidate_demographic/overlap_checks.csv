@@ -1,0 +1,8 @@
+"pair","n_both","check","note"
+"ho_incm vs incm",4471,"같은 분위 47.6%","가구 vs 개인 소득 사분위"
+"ho_incm vs ho_incm5",4471,"스피어만 상관 0.94","4분위 vs 5분위"
+"occp vs EC1_1",4151,"occp 무직(7) = 미취업(2) 일치 100.0%","occp가 취업 여부를 포함"
+"marri_1 vs marri_2",4488,"미혼(2) = 비해당(88) 일치 100.0%","marri_2가 marri_1을 포함"
+"cfam vs genertn",4488,"1인 가구 일치 100.0%","1인 가구 정의 중복"
+"allownc vs tins",4488,"의료급여 중 수급경험 있음 74.4%","저소득 지표 중복"
+"edu vs educ",4381,"edu는 educ·graduat로 만든 재분류(4381명 대조)","같은 개념"
