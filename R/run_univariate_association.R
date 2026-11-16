@@ -2,9 +2,111 @@
 # 기준: docs/univariate_association_role.md(#42). 변수 선택에 쓰지 않는다(#38·#40·#41).
 # 같은 새 공통표본 3,914명, 전체 설계 후 subset, svy_vglm + cumulative(reverse = TRUE),
 # 가족력만 경계별. 다중검정 보정 없음. 개인별 값·모형 객체는 저장하지 않는다.
+# 한 후보에서 오류·점검 실패가 나도 멈추지 않고 그 후보 행에 실패 단계·사유를 남긴 뒤 다음 후보를 처리한다.
 if (dir.exists(".Rlib")) .libPaths(c(normalizePath(".Rlib"), .libPaths()))
 
-run_univariate_association <- function(out_dir = "reports/univariate_association") {
+# 후보 하나의 적합·점검·검정. 오류는 단계별로 잡아 표에 기록한다.
+# inject: 테스트용. "fit" 또는 "po"를 주면 그 단계에서 일부러 오류를 낸다.
+univariate_one <- function(v, design, stacked, ddf_design, inject = NULL) {
+  warns <- character()
+  capture <- function(expr) withCallingHandlers(expr, warning = function(w) {
+    warns <<- c(warns, conditionMessage(w)); invokeRestart("muffleWarning") })
+  fail <- function(stage, msg) list(stage = stage, msg = conditionMessage(msg))
+  lv <- if (is.factor(design$variables[[v]])) levels(design$variables[[v]]) else NULL
+  err <- NULL
+
+  # 1) 적합
+  fit <- tryCatch({
+    if (identical(inject, "fit")) stop("테스트용 주입 오류(fit)")
+    fam <- if (v == "dm_fh") VGAM::cumulative(parallel = FALSE ~ dm_fh, reverse = TRUE) else
+      VGAM::cumulative(parallel = TRUE, reverse = TRUE)
+    capture(svyVGAM::svy_vglm(reformulate(v, "dm_stage"), design = design, family = fam,
+      control = VGAM::vglm.control(maxit = 100, epsilon = 1e-9)))
+  }, error = function(e) { err <<- fail("fit", e); NULL })
+
+  ok <- c(converged = FALSE, no_warning = FALSE, finite = FALSE, cov_pd = FALSE, rank_ok = FALSE,
+          prob_ok = FALSE, monotone = FALSE, df_ok = FALSE)
+  s <- character(); b <- numeric(); se <- numeric(); q <- NA_integer_; df2 <- NA_real_
+  min_ev <- NA_real_; iter <- NA_integer_
+  # 2) 점검: 앞 조건을 통과해야 다음 계산을 한다(비유한 공분산에서 eigen·solve를 부르지 않음).
+  if (is.null(err)) tryCatch({
+    b <- coef(fit); s <- names(b)[!grepl("^\\(Intercept\\)", names(b))]; V <- vcov(fit)
+    q <- length(s); df2 <- ddf_design - q; iter <- fit$fit@iter
+    ok[["converged"]] <- iter < 100; ok[["no_warning"]] <- length(warns) == 0
+    ok[["finite"]] <- all(is.finite(c(b, V)))
+    ok[["df_ok"]] <- df2 > 0
+    if (ok[["finite"]]) {
+      min_ev <- min(eigen(V, symmetric = TRUE, only.values = TRUE)$values)
+      ok[["cov_pd"]] <- min_ev > 0
+      ok[["rank_ok"]] <- qr(V[s, s, drop = FALSE], tol = 1e-10)$rank == q
+      se <- sqrt(diag(V))[s]
+    }
+    pr <- VGAM::fitted(fit$fit); eta <- VGAM::predict(fit$fit)
+    ok[["prob_ok"]] <- all(is.finite(pr)) && min(pr) >= -1e-8 && max(pr) <= 1 + 1e-8 &&
+      max(abs(rowSums(pr) - 1)) <= 1e-8
+    ok[["monotone"]] <- all(is.finite(eta)) && all(eta[, 1] - eta[, 2] >= -1e-8)
+  }, error = function(e) err <<- fail("checks", e))
+  inference_ok <- is.null(err) && all(ok)
+
+  # 3) 변수 전체 Wald F: 추론 전제(모든 점검)를 통과한 경우에만 계산
+  Fst <- NA_real_
+  if (inference_ok) tryCatch({
+    S <- vcov(fit)[s, s, drop = FALSE]
+    Fst <- drop(crossprod(b[s], solve(S, b[s]))) / q
+  }, error = function(e) { err <<- fail("wald", e); inference_ok <<- FALSE })
+
+  # 4) 비례오즈 점검(가족력 제외). 적합이 정상일 때만 하고, 오류는 따로 기록한다.
+  po <- c(F = NA, df1 = NA, df2 = NA, p = NA); po_err <- NULL
+  if (v != "dm_fh" && inference_ok) tryCatch({
+    if (identical(inject, "po")) stop("테스트용 주입 오류(po)")
+    sfit <- capture(survey::svyglm(reformulate(paste0("threshold * ", v), "y_high"), stacked, family = quasibinomial()))
+    if (!sfit$converged || sfit$df.residual != survey::degf(stacked) - (sfit$rank - 1L))
+      stop("진단 적합 미수렴 또는 자유도 불일치")
+    t <- survey::regTermTest(sfit, reformulate(paste0("threshold:", v)), method = "Wald", df = sfit$df.residual)
+    po <- c(F = as.numeric(t$Ftest), df1 = t$df, df2 = t$ddf, p = as.numeric(t$p))
+    if (!all(is.finite(po))) stop("진단 검정값이 유한하지 않음")
+  }, error = function(e) po_err <<- fail("po", e))
+
+  status <- if (!inference_ok) "추정 실패" else if (!is.null(po_err)) "비례오즈 점검 실패" else
+    if (isTRUE(v != "dm_fh" && po[["p"]] < 0.05)) "가정 위반 신호" else "정상"
+  failed <- c(if (!is.null(err)) err$stage, if (is.null(err) && !all(ok)) "checks", if (!is.null(po_err)) "po")
+  msgs <- c(if (!is.null(err)) err$msg, if (is.null(err) && !all(ok)) paste(names(ok)[!ok], collapse = ";"),
+            if (!is.null(po_err)) po_err$msg)
+
+  test <- data.frame(variable = v, structure = if (v == "dm_fh") "가족력만 경계별" else "비례오즈",
+    n = nrow(design$variables), slope_parameters = q, design_df = ddf_design,
+    F = Fst, numerator_df = q, denominator_df = df2,
+    p = if (inference_ok) pf(Fst, q, df2, lower.tail = FALSE) else NA_real_,
+    po_F = po[["F"]], po_numerator_df = po[["df1"]], po_denominator_df = po[["df2"]], po_p = po[["p"]],
+    po_signal_ref_0.05 = if (v == "dm_fh" || is.na(po[["p"]])) NA else po[["p"]] < 0.05,
+    iterations = iter, warnings = length(warns), min_cov_eigen = min_ev,
+    all_checks_pass = inference_ok, failed_stage = paste(failed, collapse = ";"),
+    failure_detail = paste(msgs, collapse = " | "), status = status, row.names = NULL)
+
+  # 범주별 OR: 추론 전제를 통과하지 못하면 OR·CI·p를 NA로 두고 행만 남긴다.
+  if (length(s) == 0) {
+    or <- data.frame(variable = v, coefficient = NA_character_, level = NA_character_,
+      reference = if (is.null(lv)) "" else lv[1], threshold = NA_character_, n_level_unweighted = NA_integer_,
+      estimate = NA_real_, SE = NA_real_, OR_보정없음 = NA_real_, lower_보정없음 = NA_real_,
+      upper_보정없음 = NA_real_, p_coef = NA_real_, denominator_df = df2, status = status, row.names = NULL)
+  } else {
+    term <- sub(":[12]$", "", s)
+    level <- if (is.null(lv)) rep("1단위 증가", q) else sub(paste0("^", v), "", term)
+    crit <- if (inference_ok) qt(.975, df2) else NA_real_
+    est <- if (inference_ok) unname(b[s]) else rep(NA_real_, q)
+    sev <- if (inference_ok) unname(se) else rep(NA_real_, q)
+    or <- data.frame(variable = v, coefficient = s, level = level,
+      reference = if (is.null(lv)) "" else lv[1],
+      threshold = ifelse(grepl(":1$", s), "전단계 이상 vs 정상", ifelse(grepl(":2$", s), "당뇨병 vs 정상·전단계", "두 경계 공통")),
+      n_level_unweighted = if (is.null(lv)) rep(NA_integer_, q) else as.integer(table(design$variables[[v]])[level]),
+      estimate = est, SE = sev, OR_보정없음 = exp(est), lower_보정없음 = exp(est - crit * sev),
+      upper_보정없음 = exp(est + crit * sev), p_coef = 2 * pt(-abs(est / sev), df2),
+      denominator_df = df2, status = status, row.names = NULL)
+  }
+  list(test = test, or = or)
+}
+
+run_univariate_association <- function(out_dir = "reports/univariate_association", inject = list()) {
   for (p in c("haven", "survey", "VGAM", "svyVGAM"))
     if (!requireNamespace(p, quietly = TRUE)) stop("먼저 setup_week3.R을 실행하세요.")
   source("R/finalize_candidates.R", encoding = "UTF-8")
@@ -28,59 +130,11 @@ run_univariate_association <- function(out_dir = "reports/univariate_association
   stacked <- subset(survey::svydesign(ids = ~psu, strata = ~kstrata, weights = ~wt_itvex, data = stack, nest = TRUE),
                     final_complete)
 
-  ors <- list(); tests <- list()
-  for (v in vars) {
-    warns <- character()
-    capture <- function(expr) withCallingHandlers(expr, warning = function(w) {
-      warns <<- c(warns, conditionMessage(w)); invokeRestart("muffleWarning") })
-    fam <- if (v == "dm_fh") VGAM::cumulative(parallel = FALSE ~ dm_fh, reverse = TRUE) else
-      VGAM::cumulative(parallel = TRUE, reverse = TRUE)
-    fit <- capture(svyVGAM::svy_vglm(reformulate(v, "dm_stage"), design = design, family = fam,
-      control = VGAM::vglm.control(maxit = 100, epsilon = 1e-9)))
-    b <- coef(fit); s <- names(b)[!grepl("^\\(Intercept\\)", names(b))]; V <- vcov(fit)
-    q <- length(s); df2 <- ddf_design - q; se <- sqrt(diag(V))[s]; crit <- qt(.975, df2)
-    # 적합 점검(#40 4절과 같은 허용오차). 실패해도 숨기지 않고 표에 기록한다.
-    pr <- VGAM::fitted(fit$fit); eta <- VGAM::predict(fit$fit)
-    ev <- eigen(V, symmetric = TRUE, only.values = TRUE)$values
-    S <- V[s, s, drop = FALSE]
-    ok <- c(converged = fit$fit@iter < 100, no_warning = length(warns) == 0,
-      finite = all(is.finite(c(b, V))), cov_pd = min(ev) > 0,
-      rank_ok = qr(S, tol = 1e-10)$rank == q,
-      prob_ok = min(pr) >= -1e-8 && max(pr) <= 1 + 1e-8 && max(abs(rowSums(pr) - 1)) <= 1e-8,
-      monotone = all(eta[, 1] - eta[, 2] >= -1e-8), df_ok = df2 > 0)
-    W <- if (ok[["rank_ok"]]) drop(crossprod(b[s], solve(S, b[s]))) else NA_real_
-    Fst <- W / q
-    # 비례오즈 점검: 가족력은 이미 경계별이라 제외(#42 2절).
-    po <- c(F = NA, df1 = NA, df2 = NA, p = NA)
-    if (v != "dm_fh") {
-      sfit <- capture(survey::svyglm(reformulate(paste0("threshold * ", v), "y_high"), stacked, family = quasibinomial()))
-      stopifnot(sfit$converged, sfit$df.residual == survey::degf(stacked) - (sfit$rank - 1L))
-      t <- survey::regTermTest(sfit, reformulate(paste0("threshold:", v)), method = "Wald", df = sfit$df.residual)
-      po <- c(F = as.numeric(t$Ftest), df1 = t$df, df2 = t$ddf, p = as.numeric(t$p))
-    }
-    lv <- if (is.factor(design$variables[[v]])) levels(design$variables[[v]]) else NULL
-    term <- sub(":[12]$", "", s); level <- if (is.null(lv)) rep("1단위 증가", q) else sub(paste0("^", v), "", term)
-    n_level <- if (is.null(lv)) rep(NA_integer_, q) else
-      as.integer(table(design$variables[[v]])[level])
-    ors[[v]] <- data.frame(variable = v, coefficient = s, level = level,
-      reference = if (is.null(lv)) "" else lv[1],
-      threshold = ifelse(grepl(":1$", s), "전단계 이상 vs 정상", ifelse(grepl(":2$", s), "당뇨병 vs 정상·전단계", "두 경계 공통")),
-      n_level_unweighted = n_level, estimate = unname(b[s]), SE = unname(se),
-      OR_보정없음 = unname(exp(b[s])), lower_보정없음 = unname(exp(b[s] - crit * se)),
-      upper_보정없음 = unname(exp(b[s] + crit * se)), p_coef = unname(2 * pt(-abs(b[s] / se), df2)),
-      denominator_df = df2, row.names = NULL)
-    tests[[v]] <- data.frame(variable = v, structure = if (v == "dm_fh") "가족력만 경계별" else "비례오즈",
-      n = nrow(design$variables), slope_parameters = q, design_df = ddf_design,
-      F = Fst, numerator_df = q, denominator_df = df2, p = pf(Fst, q, df2, lower.tail = FALSE),
-      po_F = po[["F"]], po_numerator_df = po[["df1"]], po_denominator_df = po[["df2"]], po_p = po[["p"]],
-      po_signal_ref_0.05 = if (v == "dm_fh") NA else po[["p"]] < 0.05,
-      iterations = fit$fit@iter, warnings = length(warns), min_cov_eigen = min(ev),
-      all_checks_pass = all(ok), failed_checks = paste(names(ok)[!ok], collapse = ";"),
-      status = if (all(ok)) (if (isTRUE(v != "dm_fh" && po[["p"]] < 0.05)) "가정 위반 신호" else "정상") else "추정 실패",
-      row.names = NULL)
-  }
-  ors <- do.call(rbind, ors); tests <- do.call(rbind, tests)
-  stopifnot(nrow(tests) == 19L, all(tests$denominator_df == ddf_design - tests$slope_parameters))
+  res <- lapply(vars, function(v) univariate_one(v, design, stacked, ddf_design, inject[[v]]))
+  tests <- do.call(rbind, lapply(res, `[[`, "test")); ors <- do.call(rbind, lapply(res, `[[`, "or"))
+  stopifnot(nrow(tests) == 19L, identical(tests$variable, vars))
+  ok <- tests$all_checks_pass
+  stopifnot(all(tests$denominator_df[ok] == ddf_design - tests$slope_parameters[ok]))
   # 공개 기준: 범주별 비가중 인원에 1~4명이 있으면 멈춘다(#39 기준 최소 범주 127명).
   if (any(ors$n_level_unweighted %in% 1:4)) stop("범주별 인원에 1–4명 칸이 있습니다.")
 
@@ -91,7 +145,8 @@ run_univariate_association <- function(out_dir = "reports/univariate_association
   save(data.frame(package = c("R", "survey", "VGAM", "svyVGAM"),
     version = c(as.character(getRversion()), vapply(c("survey", "VGAM", "svyVGAM"),
       function(p) as.character(utils::packageVersion(p)), ""))), "package_versions.csv")
-  message("후보별 단순 회귀 19개 완료(3,914명, 설계 df ", ddf_design, "). 점검 통과 ",
-          sum(tests$all_checks_pass), "/19. 저장: ", out_dir)
+  message("후보별 단순 회귀 19개 처리(3,914명, 설계 df ", ddf_design, "). 적합 점검 통과 ",
+          sum(ok), "/19, 상태: ", paste(names(table(tests$status)), table(tests$status), collapse = ", "),
+          ". 저장: ", out_dir)
   invisible(list(or = ors, tests = tests))
 }
