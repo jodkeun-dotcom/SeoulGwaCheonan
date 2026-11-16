@@ -1,0 +1,5 @@
+"term","role","F","numerator_df","denominator_df","p"
+"ALL","protocol §2 joint test",1.4691301983847,5,150,0.203213564902264
+"obesity_type","§5 exploratory only",2.39200679530955,3,150,0.0708576080980676
+"age","§5 exploratory only",0.415741479762116,1,150,0.520054537619147
+"sex","§5 exploratory only",0.0262025605933279,1,150,0.871624450611425
