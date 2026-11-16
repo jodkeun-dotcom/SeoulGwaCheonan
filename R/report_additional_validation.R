@@ -7,7 +7,7 @@ report_additional_validation <- function(out_dir = "reports/additional_validatio
   cat(printed, sep = "\n")
   src <- readLines("R/run_additional_validation.R", encoding = "UTF-8", warn = FALSE)
   text <- c("# 조은 추가 분석: 실행 코드와 집계 출력", "",
-    "축소 모형과 민서의 제거 기록은 아직 없어 비교·교차 리뷰를 완료하지 않았다.", "",
+    "민서의 [후진제거 0단계(#47)](https://github.com/jodkeun-dotcom/SeoulGwaCheonan/pull/47)는 제출됐으며, 민서의 독립 재리뷰에서 이 PR의 시작 모형 진단과 수치가 일치함을 확인했다. 1단계 이후는 팀 확인 후 실행 예정이므로 축소 모형 검증과 제거 과정 교차 리뷰는 미완료다.", "",
     "## 실행 코드", "", "```r", src, "```", "", "## 실제 집계 출력", "", "```text", printed, "```")
   con <- file(file.path(out_dir, "code_and_results.md"), "wb")
   on.exit(close(con))
