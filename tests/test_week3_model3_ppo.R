@@ -9,11 +9,22 @@ local({
   z <- run_week3_model3_ppo(out_dir = dest)
   stopifnot(identical(options()[names(before_options)], before_options),
     identical(tools::md5sum(snapshots), before_files), length(z$warnings) == 0L)
-  for (name in names(z$outputs)) {
+  # 환경 버전은 실행별 기록이다. 다른 R/패키지 버전에서도 분석 결과 10개를 비교한다.
+  result_names <- setdiff(names(z$outputs), "package_versions")
+  stopifnot(length(result_names) == 10L)
+  for (name in result_names) {
     expected <- read.csv(file.path("reports/week3_model3_ppo", paste0(name, ".csv")), check.names = FALSE)
     actual <- read.csv(file.path(dest, paste0(name, ".csv")), check.names = FALSE)
     stopifnot(isTRUE(all.equal(actual, expected, tolerance = 1e-6, check.attributes = FALSE)))
   }
+  # 버전 기록은 제외하지 않고 현재 실행 환경을 정확히 기록했는지 따로 검증한다.
+  versions <- read.csv(file.path(dest, "package_versions.csv"), stringsAsFactors = FALSE)
+  required_packages <- c("R", "survey", "VGAM", "svyVGAM")
+  current_versions <- c(as.character(getRversion()), vapply(required_packages[-1],
+    function(pkg) as.character(utils::packageVersion(pkg)), character(1)))
+  stopifnot(identical(names(versions), c("package", "version")),
+    !anyDuplicated(versions$package), setequal(versions$package, required_packages),
+    identical(versions$version[match(required_packages, versions$package)], unname(current_versions)))
   # PR #28 공개 결과와 독립 대조: 모형 2의 모든 기울기 OR·CI·검정이 재현돼야 한다.
   expected2 <- read.csv("reports/week3_model2/model2_ppo_or.csv", check.names = FALSE)
   actual2 <- z$outputs$odds_ratios[z$outputs$odds_ratios$model == "model2_ppo", ]
@@ -76,5 +87,5 @@ local({
   report_week3_model3_ppo(dest)
   stopifnot(all(file.size(file.path(dest, c("standardized_probabilities.png", "obesity_odds_ratios.png"))) > 1000),
     file.exists(file.path(dest, "code_and_results.txt")), identical(tools::md5sum(snapshots), before_files))
-  message("모형 3 PPO 검증 PASS: 11개 CSV 재현, PR28 모형2, 기존 전체진단, 독립 Wald, delta SE, 중첩·순서/contrast 불변, 기존 결과 보존")
+  message("모형 3 PPO 검증 PASS: 분석 CSV 10개 재현·현재 환경 버전 기록 확인, PR28 모형2, 기존 전체진단, 독립 Wald, delta SE, 중첩·순서/contrast 불변, 기존 결과 보존")
 })
