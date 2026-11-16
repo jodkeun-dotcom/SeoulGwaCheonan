@@ -102,18 +102,40 @@ check_candidates_lifestyle <- function(out_dir = file.path("reports", "candidate
   info <- read_candidate_info()
   stopifnot(setequal(info$candidate, names(cand)))
 
-  # 결측: 35세 이상(조사대상 성인) 분모와, 기존 공통표본 3,968명 중 추가로 빠지는 인원 --------------------
+  # 결측을 비해당과 모름·무응답으로 나눈다(#36 조은 리뷰). 후보마다 기준 원문항(key)을 정하고,
+  # 후보 값이 없을 때 key가 비해당 코드면 '비해당', 그 밖(모름·무응답 9·99, 원자료 NA,
+  # 생성 규칙상 정의되지 않는 조합)은 '모름·무응답·NA'로 센다. 원자료 NA는 35세 이상에서 5명 미만이고
+  # 모든 기준 문항에서 같은 사람이라 따로 공개하지 않고 모름·무응답에 합친다.
+  key <- list(smk3 = "BS1_1", sm_t = "BS1_1", ecig = "BS12_1", shs_home = "BS9_2", shs_public = "BS13",
+    shs_work = "BS8_2", dr_month = "BD1", dr_freq = "BD1_11", dr_high = "BD1_11", dr_amount = "BD2_1",
+    binge = "BD1_11", pa_aerobic = "BE3_71", pa_walk = "BE3_31", pa_muscle = "BE5_1", sit_hours = "BE8_1",
+    sleep_wk = "BP16_11", mh_stress = "BP1", phq10 = "BP_PHQ_1", mh_GAD_S = "BP_GAD_1", mh_counsel = "BP7")
+  not_applicable <- list(shs_work = 8)      # 직장 없음 등(책자 163쪽). 다른 후보는 35세 이상에서 구조적 비해당 없음
+  key_na <- sapply(unique(unlist(key)), function(v) is.na(pick(v)))
+  stopifnot(all(apply(key_na[age35, , drop = FALSE], 1, function(r) all(r) || !any(r))))   # NA는 같은 사람
+  status <- lapply(names(cand), function(k) {
+    x <- cand[[k]]$x; kv <- pick(key[[k]]); na_code <- not_applicable[[k]]
+    ifelse(!is.na(x), "응답", ifelse(!is.na(kv) & kv %in% na_code, "비해당", "모름·무응답·NA"))
+  })
+  names(status) <- names(cand)
+  scopes <- list(age35 = age35, candidate_pool_4488 = a$step_obesity, current_3968 = complete)
+  stopifnot(sum(scopes$candidate_pool_4488) == 4488)
   mask <- function(n) ifelse(n %in% 1:4, "<5", format(n, big.mark = ",", trim = TRUE))
-  miss <- do.call(rbind, lapply(names(cand), function(k) {
-    x <- cand[[k]]$x
-    m35 <- sum(is.na(x[age35])); m39 <- sum(is.na(x[complete]))
-    data.frame(candidate = k, type = cand[[k]]$type, denominator_age35 = sum(age35),
-      missing_age35 = m35, missing_pct_age35 = round(100 * m35 / sum(age35), 1),
-      missing_in_3968 = m39, missing_pct_in_3968 = round(100 * m39 / sum(complete), 1))
-  }))
+  miss <- do.call(rbind, lapply(names(cand), function(k) do.call(rbind, lapply(names(scopes), function(s) {
+    st <- status[[k]][scopes[[s]]]; den <- length(st)
+    n_na <- sum(st == "비해당"); n_unk <- sum(st == "모름·무응답·NA")
+    data.frame(candidate = k, type = cand[[k]]$type, scope = s, denominator = den,
+      not_applicable = n_na, unknown_or_NA = n_unk, missing_total = n_na + n_unk,
+      pct_missing_total = round(100 * (n_na + n_unk) / den, 1),
+      denominator_excl_not_applicable = den - n_na,
+      pct_unknown_among_eligible = round(100 * n_unk / (den - n_na), 1))
+  }))))
   dist_cat <- do.call(rbind, lapply(names(cand)[vapply(cand, `[[`, "", "type") == "범주"], function(k) {
-    x <- cand[[k]]$x[age35]; tb <- table(factor(x, levels = unique(c(info$levels_order[[k]], sort(unique(x[!is.na(x)]))))))
-    data.frame(candidate = k, category = c(names(tb), "결측"), n = c(as.integer(tb), sum(is.na(x))))
+    x <- cand[[k]]$x[age35]; st <- status[[k]][age35]
+    tb <- table(factor(x, levels = unique(c(info$levels_order[[k]], sort(unique(x[!is.na(x)]))))))
+    extra <- c(비해당 = sum(st == "비해당"), `모름·무응답·NA` = sum(st == "모름·무응답·NA"))
+    extra <- extra[extra > 0 | names(extra) == "모름·무응답·NA"]
+    data.frame(candidate = k, category = c(names(tb), names(extra)), n = c(as.integer(tb), unname(extra)))
   }))
   dist_con <- do.call(rbind, lapply(names(cand)[vapply(cand, `[[`, "", "type") == "연속"], function(k) {
     x <- cand[[k]]$x[age35]; q <- stats::quantile(x, c(.05, .25, .5, .75, .95), na.rm = TRUE)
@@ -121,8 +143,8 @@ check_candidates_lifestyle <- function(out_dir = file.path("reports", "candidate
       sd = round(stats::sd(x, na.rm = TRUE), 2), p5 = round(q[[1]], 2), p25 = round(q[[2]], 2),
       median = round(q[[3]], 2), p75 = round(q[[4]], 2), p95 = round(q[[5]], 2))
   }))
-  # 결측 인원도 1~4명이면 가린다(비율은 소수 첫째 자리라 0.0~0.1%로만 보임).
-  miss$missing_age35 <- mask(miss$missing_age35); miss$missing_in_3968 <- mask(miss$missing_in_3968)
+  # 결측 인원도 1~4명이면 가린다. 한 행에서 한 칸만 가려지면 분모로 역산되므로 묶음 칸으로 확인한다.
+  for (col in c("not_applicable", "unknown_or_NA", "missing_total")) miss[[col]] <- mask(miss[[col]])
   small <- dist_cat$n %in% 1:4
   dist_cat$n_display <- mask(dist_cat$n)
   # 가린 칸이 변수 안에서 한 칸뿐이면 합계로 역산될 수 있으므로 공개 전에 범주를 묶어야 한다.
@@ -147,6 +169,7 @@ check_candidates_lifestyle <- function(out_dir = file.path("reports", "candidate
 read_candidate_info <- function() {
   P1 <- "P1 김주희·오현숙(2023) 132쪽(흡연 4범주·음주 빈도·스트레스 보정)"
   P3 <- "P3 Oh 외(2025) Methods/Exposure(흡연 경험·1회 5잔 이상 음주·주 2.5시간 신체활동·수면 7–8시간)"
+  P3a <- paste(P3, "→ 음주 영역을 고려하는 근거이며, 성별·빈도 절단값은 지침서 42쪽·팀 정의에서 가져옴(논문 정의와 같지 않음)")
   d <- data.frame(stringsAsFactors = FALSE,
     candidate = c("smk3", "sm_t", "ecig", "shs_home", "shs_public", "shs_work", "dr_month", "dr_freq", "dr_high",
       "dr_amount", "binge", "pa_aerobic", "pa_walk", "pa_muscle", "sit_hours", "sleep_wk", "mh_stress", "phq10",
@@ -182,19 +205,30 @@ read_candidate_info <- function() {
     reason_source = c(paste("기존 변수.", P1, "/", P3), "궐련 외 담배제품 사용까지 반영. 선행연구 근거 확인 필요",
       "전자담배 사용. 선행연구 근거 확인 필요", "간접흡연 노출. 선행연구 근거 확인 필요",
       "간접흡연 노출. 선행연구 근거 확인 필요", "간접흡연 노출. 선행연구 근거 확인 필요",
-      paste("기존 변수.", P1), P1, paste("음주량 기준 지표.", P3), P3, P3,
+      paste("기존 변수.", P1), P1, paste("음주 영역 고려 근거.", P3a), P3a, P3a,
       paste("기존 변수.", P3), "지침서 공식 지표. 선행연구 근거 확인 필요", "지침서 공식 지표. 선행연구 근거 확인 필요",
       "좌식생활. 선행연구 근거 확인 필요", P3, P1, "지침서 공식 지표. 선행연구 근거 확인 필요",
       "선행연구 근거 확인 필요", "선행연구 근거 확인 필요"),
-    overlap_caution = c("sm_t·ecig와 같은 개념(흡연). 함께 넣지 않음",
-      "smk3·ecig와 중복. 셋 중 하나 선택", "sm_t에 포함됨. smk3·sm_t와 중복",
-      "shs_public·shs_work와 같은 개념. 코드 2·3의 구분 의미 확인 필요", "shs_home과 같은 개념",
-      "직장 없는 사람은 비해당(구조적 결측) → 결측이 커 표본 감소 큼",
-      "dr_freq·dr_high·dr_amount·binge와 같은 개념(음주). 함께 넣지 않음", "dr_month와 중복(더 세분화)",
-      "dr_amount·dr_freq로 만든 지표. dr_month와 중복", "dr_high 구성요소. 중복", "dr_high와 비슷한 개념. 남녀 기준 다름",
-      "pa_walk·pa_muscle과 개념 일부 중복(걷기는 장소이동 활동과 겹칠 수 있음)", "pa_aerobic의 장소이동 걷기와 일부 중복",
-      "유산소와 다른 근력 영역", "신체활동과 다른 좌식 영역. 응답 범위 넓음", "주말 수면은 중복이라 제외",
-      "phq10·mh_GAD_S와 같은 정신건강 영역", "mh_GAD_S와 상관 높을 수 있음", "phq10과 상관 높을 수 있음",
+    overlap_caution = c(
+      "[구성상 중복] sm_t는 smk3의 현재흡연(sm_presnt)을 포함. 함께 쓸지는 실제 연관성·계수 부담 확인 후 공동 결정",
+      "[구성상 중복] smk3의 현재흡연과 ecig를 포함해 만든 지표",
+      "[구성상 중복] sm_t의 구성요소(sm_b·sm_c)",
+      "[같은 영역, 다른 측면] 노출 장소가 shs_public·shs_work와 다름. 코드 2(아니오)·3(가족 중 실내 흡연자 없음) 구분 의미 확인 필요",
+      "[같은 영역, 다른 측면] 노출 장소가 shs_home·shs_work와 다름",
+      "[구조적 비해당] 직장 없는 사람은 비해당(코드 8). 결측 처리와 분석대상 제한 여부를 따로 정해야 함",
+      "[구성상 중복] dr_freq(BD1_11)로 만든 지표",
+      "[구성상 중복] dr_month의 원문항(더 세분화)",
+      "[구성상 중복] dr_freq·dr_amount로 만든 지표",
+      "[구성상 중복] dr_high의 구성요소",
+      "[같은 영역, 다른 측면] 폭음 빈도. dr_high와 개념이 가깝지만 문항·기준이 다름(남녀 기준도 다름)",
+      "[같은 영역, 다른 측면] 걷기는 장소이동 활동과 일부 겹칠 수 있음",
+      "[같은 영역, 다른 측면] pa_aerobic의 장소이동 걷기와 일부 겹칠 수 있음",
+      "[같은 영역, 다른 측면] 근력운동은 유산소와 다른 측면",
+      "[같은 영역, 다른 측면] 좌식시간. 응답 범위가 넓음",
+      "주말 수면은 주중과 같은 내용이라 후보에서 제외",
+      "[같은 영역, 다른 측면] 스트레스 인지. PHQ-9·GAD-7과 측정 대상이 다름",
+      "[같은 영역, 다른 측면] 우울 선별. mh_GAD_S와 실제 연관성 확인 필요",
+      "[같은 영역, 다른 측면] 불안 선별. phq10과 실제 연관성 확인 필요",
       "의료이용 성격(조은 영역과 조정 필요). 질병 진단 후 변할 수 있음"))
   d$levels_order <- list(c("비흡연", "과거흡연", "현재흡연"), c("아니오", "예"), c("아니오", "예"),
     c("아니오", "가족 중 실내 흡연자 없음", "예"), c("아니오", "예"), c("아니오", "예"),
@@ -216,7 +250,7 @@ read_excluded_info <- function() data.frame(stringsAsFactors = FALSE,
     "1년간 자살 계획·시도"),
   reason = c("현재흡연자만 응답(구조적 결측)", "과거흡연자만 응답(구조적 결측)", "현재흡연자만 응답",
     "음주자만 응답, dr_amount와 중복", "건강상태 때문에 권고받았을 가능성(역인과)", "pa_aerobic의 구성요소(중복)",
-    "2024년 성인 비해당(청소년 문항)", "주중 수면과 중복", "2024년 자료에 없음(2023년만 해당)",
+    "2024년 성인 비해당(청소년 문항)", "주중 수면과 중복", "2022·2023년 해당, 2024년 비해당(책자 150쪽 각주)",
     "총점(mh_PHQ_S·mh_GAD_S)으로 대체", "스트레스 인지자만 응답·다범주", "2024년 비해당(책자 154쪽)",
     "2024년 비해당(책자 154쪽)", "35세 이상 응답 '예'가 각 60·25명으로 희소"),
   guide_page = c("156쪽", "156쪽", "161쪽", "142쪽", "142·144쪽", "43쪽 표 19, 165–167쪽", "169쪽", "150쪽", "150쪽",
@@ -232,7 +266,9 @@ write_candidate_readme <- function(out_dir, info, miss, dist_cat, dist_con, excl
   names(show_info) <- c("후보", "영역", "기존", "원변수", "의미", "조사대상", "지침서")
   why <- info[, c("candidate", "derivation", "reason_source", "overlap_caution")]
   names(why) <- c("후보", "만드는 방법", "선정 이유·출처", "중복·주의")
-  ms <- miss; names(ms) <- c("후보", "형태", "분모(35세 이상)", "결측", "결측 %", "3,968명 중 결측", "3,968명 중 %")
+  scope_lab <- c(age35 = "35세 이상", candidate_pool_4488 = "후보 모집단 4,488", current_3968 = "기존 3,968")
+  ms <- miss; ms$scope <- scope_lab[ms$scope]
+  names(ms) <- c("후보", "형태", "범위", "분모", "비해당", "모름·무응답·NA", "결측 합계", "결측 합계 %", "비해당 뺀 분모", "비해당 뺀 분모 중 모름 %")
   dc <- dist_cat; names(dc) <- c("후보", "범주", "인원(35세 이상)")
   rep <- c("# 민서 후보 변수: 생활습관·수면·정신건강 (#32 1단계)", "",
     "#32 추가 분석 1단계의 민서 담당이다. 처음 정한 설명변수 9개보다 넓은 후보를 검토하기 위해 생활습관·수면·정신건강 영역에서 2024 원자료에 있는 변수를 찾고, 정의·조사대상·지침서 쪽수·선정 이유·중복 주의와 35세 이상 결측·범주별 인원을 정리했다.",
@@ -243,16 +279,19 @@ write_candidate_readme <- function(out_dir, info, miss, dist_cat, dist_con, excl
     "## 1. 후보 목록 (20개, 기존 3개 포함)", "", md(show_info), "",
     "## 2. 만드는 방법·선정 이유·중복 주의", "", md(why), "",
     "선행연구 근거는 이미 원문으로 대조한 P1(김주희·오현숙 2023)·P3(Oh 외 2025)에서 확인된 것만 적었다. 나머지는 '선행연구 근거 확인 필요'로 두고 2단계에서 확인한다.", "",
-    "## 3. 결측 (35세 이상 5,015명, 기존 공통표본 3,968명)", "",
-    "'3,968명 중 결측'은 그 후보를 추가하면 기존 공통표본에서 추가로 빠질 수 있는 인원이다(후보 하나씩 따로 본 값).", "",
+    "## 3. 결측 (35세 이상 5,015명, 후보 모집단 4,488명, 기존 공통표본 3,968명)", "",
+    "- 후보 모집단 4,488명은 35세 이상 중 Y·비만 유형이 있는 사람이다(세은 #35와 같은 분모). 기존 3,968명 행은 그 후보를 추가하면 기존 공통표본에서 추가로 빠질 수 있는 인원이다(후보 하나씩 따로 본 값).",
+    "- 결측을 **비해당**(문항 대상이 아님)과 **모름·무응답·NA**로 나눴다. 모름·무응답·NA에는 무응답(9·99), 원자료 NA, 생성 규칙상 정의되지 않는 조합이 들어간다. 원자료 NA는 35세 이상에서 5명 미만이고 모든 기준 문항에서 같은 사람이라 따로 공개하지 않았다.",
+    "- 비해당이 있는 후보는 shs_work뿐이다. 35세 이상 비해당(직장 없음 등) 1,832명, 모름·무응답·NA 197명이며, 비해당을 뺀 분모 3,183명 중 모름·무응답·NA는 6.2%다. 원자료 NA는 BS8_2만으로 직장 해당 여부를 알 수 없어 분모에 포함했다. 기존 3,968명에서 빠지는 1,488명은 모두 비해당이다. 비해당을 '노출 없음'으로 자동으로 바꾸지 않는다.", "",
     md(ms), "",
     "## 4. 범주별 인원 (35세 이상)", "", md(dc), "",
     "## 5. 연속형 분포 (35세 이상, 단위: 시간 또는 점수)", "", md(dist_con), "",
     "## 6. 찾았지만 후보에서 뺀 변수", "", md(excl), "",
     "## 2단계에서 같이 정할 것 (민서 영역)", "",
-    "- 같은 개념 묶음에서 하나만 고르기: 흡연(smk3·sm_t·ecig), 음주(dr_month·dr_freq·dr_high·dr_amount·binge), 간접흡연(shs_home·shs_public·shs_work), 정신건강(phq10·mh_GAD_S·mh_stress)",
+    "- **구성상 중복**(한 변수가 다른 변수로 만들어짐: smk3·sm_t·ecig, dr_month·dr_freq·dr_high·dr_amount)은 함께 넣을 때 해석이 겹치므로 어떤 지표를 쓸지 정하기",
+    "- **같은 영역의 다른 측면**(간접흡연 장소별 shs_home·shs_public, 정신건강 mh_stress·phq10·mh_GAD_S, 신체활동 영역별, 폭음 binge)은 같은 영역이라는 이유만으로 중복으로 보지 않고, 개념·실제 연관성·계수 부담을 확인한 뒤 공동 결정",
+    "- shs_work: 직장인으로 분석대상을 제한할지, 비해당을 별도 범주로 둘지와 결측 처리를 구분해서 정하기",
     "- 연속형(sit_hours·sleep_wk·mh_GAD_S)을 연속으로 넣을지, 범주로 나눌지와 기준",
-    "- shs_work처럼 구조적 결측이 큰 후보를 넣을지",
     "- mh_counsel(의료이용)은 조은 영역과 중복되는지 조정", "",
     "## 재실행", "", "```r", "source(\"R/check_candidates_lifestyle.R\", encoding = \"UTF-8\")", "check_candidates_lifestyle()", "```", "",
     "원자료 ZIP을 `data/raw/`에 둔 뒤 실행한다. 다른 사람의 파일과 기존 보고서를 덮어쓰지 않는다.")
