@@ -1,0 +1,14 @@
+"step","n","design_df","slope_parameters","df2","variables","n_variables","structure","iterations","warnings","min_cov_eigen","eigen_ratio","prob_check","retried"
+0,3914,161,37,124,"obesity_type, age, sex, ho_incm, edu, marri, alone, occp, town, allownc, dm_fh, smk3, dr_high, pa_aerobic, pa_muscle, sit_hours, sleep, mh_stress, phq10",19,"가족력만 경계별",6,0,2.03881950483479e-07,6.99356435079892e-07,TRUE,FALSE
+1,3914,161,36,125,"obesity_type, age, sex, ho_incm, edu, marri, alone, occp, town, allownc, dm_fh, smk3, dr_high, pa_aerobic, pa_muscle, sit_hours, sleep, mh_stress",18,"가족력만 경계별",6,0,2.03987457093909e-07,7.02723238883682e-07,TRUE,FALSE
+2,3914,161,35,126,"obesity_type, age, sex, ho_incm, edu, marri, alone, occp, town, allownc, dm_fh, smk3, dr_high, pa_muscle, sit_hours, sleep, mh_stress",17,"가족력만 경계별",6,0,2.03814773909334e-07,7.03182751039168e-07,TRUE,FALSE
+3,3914,161,34,127,"obesity_type, age, sex, ho_incm, edu, marri, alone, occp, town, allownc, dm_fh, smk3, pa_muscle, sit_hours, sleep, mh_stress",16,"가족력만 경계별",6,0,2.05276533947438e-07,7.29975558754831e-07,TRUE,FALSE
+4,3914,161,33,128,"obesity_type, age, sex, ho_incm, edu, marri, alone, occp, allownc, dm_fh, smk3, pa_muscle, sit_hours, sleep, mh_stress",15,"가족력만 경계별",6,0,2.09643712779925e-07,7.41736863446262e-07,TRUE,FALSE
+5,3914,161,32,129,"obesity_type, age, sex, ho_incm, edu, marri, alone, occp, allownc, dm_fh, smk3, pa_muscle, sit_hours, sleep",14,"가족력만 경계별",6,0,2.14714019968956e-07,7.64487667935949e-07,TRUE,FALSE
+6,3914,161,26,135,"obesity_type, age, sex, ho_incm, edu, marri, alone, allownc, dm_fh, smk3, pa_muscle, sit_hours, sleep",13,"가족력만 경계별",6,0,2.54125874564062e-07,9.80658099777178e-07,TRUE,FALSE
+7,3914,161,25,136,"obesity_type, age, sex, ho_incm, edu, marri, allownc, dm_fh, smk3, pa_muscle, sit_hours, sleep",12,"가족력만 경계별",6,0,2.62247492037238e-07,1.02331070364481e-06,TRUE,FALSE
+8,3914,161,22,139,"obesity_type, age, sex, edu, marri, allownc, dm_fh, smk3, pa_muscle, sit_hours, sleep",11,"가족력만 경계별",6,0,2.89102147653466e-07,1.20485102988167e-06,TRUE,FALSE
+9,3914,161,21,140,"obesity_type, age, sex, edu, marri, dm_fh, smk3, pa_muscle, sit_hours, sleep",10,"가족력만 경계별",6,0,2.87746730591457e-07,1.20553879634572e-06,TRUE,FALSE
+10,3914,161,20,141,"obesity_type, age, sex, edu, marri, dm_fh, smk3, pa_muscle, sleep",9,"가족력만 경계별",6,0,2.93561345797506e-07,1.39253482683782e-06,TRUE,FALSE
+11,3914,161,17,144,"obesity_type, age, sex, edu, dm_fh, smk3, pa_muscle, sleep",8,"가족력만 경계별",6,0,2.98160173233123e-07,1.52826143299407e-06,TRUE,FALSE
+12,3914,161,15,146,"obesity_type, age, sex, edu, dm_fh, smk3, pa_muscle",7,"가족력만 경계별",6,0,3.05844521805425e-07,1.69408417085193e-06,TRUE,FALSE
