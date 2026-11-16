@@ -1,0 +1,4 @@
+"start","iterations","warnings","passes_fit_checks","max_coef_difference","pass"
+"po_fit",5,0,TRUE,"7.233e-07",TRUE
+"po_fit_half",6,0,TRUE,"5.4e-07",TRUE
+"start_fit_half",6,0,TRUE,"3.832e-07",TRUE
