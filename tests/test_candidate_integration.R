@@ -15,7 +15,7 @@ local({
     candidate_unknown_code("EC_wht_23")==999,!9 %in% candidate_unknown_code("EC_wht_23"))
   # 참조 스냅숏의 해시를 확인한 뒤 읽는다.
   manifest<-read.csv("references/candidate_review/source_manifest.csv",fileEncoding="UTF-8",stringsAsFactors=FALSE)
-  stopifnot(all(file.exists(manifest$snapshot)),identical(unname(tools::md5sum(manifest$snapshot)),manifest$md5))
+  candidate_verify_snapshots(manifest)
   dh<-tempfile("health_");di<-tempfile("integration_")
   on.exit(unlink(c(dh,di),recursive=TRUE),add=TRUE)
   h<-check_candidates_health(out_dir=dh)
@@ -34,6 +34,38 @@ local({
   stopifnot(all(p$n_scope==p$n_eligible+p$n_ineligible+p$n_eligibility_unknown),
     all(p$n_eligible==p$n_valid+p$n_missing))
   raw<-read_knhanes_2024();a<-make_analysis_data(raw)
+  # 실제 UTF-8 참조 3개를 CRLF로 바꾼 임시 체크아웃에서도 같은 해시·후보값인지 확인한다.
+  crlf_root<-tempfile("candidate_crlf_");dir.create(crlf_root)
+  on.exit(unlink(crlf_root,recursive=TRUE),add=TRUE)
+  cm<-manifest
+  for(j in seq_len(nrow(cm))) {
+    path<-manifest$snapshot[j]
+    rel<-substring(path,nchar("references/candidate_review/")+1L)
+    dest<-file.path(crlf_root,rel);dir.create(dirname(dest),recursive=TRUE,showWarnings=FALSE)
+    text<-rawToChar(readBin(path,"raw",n=file.info(path)$size))
+    text<-gsub("\r\n","\n",text,fixed=TRUE,useBytes=TRUE)
+    writeBin(charToRaw(gsub("\n","\r\n",text,fixed=TRUE,useBytes=TRUE)),dest)
+    cm$snapshot[j]<-dest
+  }
+  stopifnot(identical(candidate_text_md5_lf(cm$snapshot),manifest$md5_lf))
+  manifest_path<-file.path(crlf_root,"source_manifest.csv")
+  write.csv(cm,manifest_path,row.names=FALSE,fileEncoding="UTF-8")
+  txt<-rawToChar(readBin(manifest_path,"raw",n=file.info(manifest_path)$size))
+  txt<-gsub("\r\n","\n",txt,fixed=TRUE,useBytes=TRUE)
+  writeBin(charToRaw(gsub("\n","\r\n",txt,fixed=TRUE,useBytes=TRUE)),manifest_path)
+  crlf<-load_team_candidates(raw,a,home=crlf_root)
+  for(owner in c("seeun","minseo")) {
+    label<-if(owner=="seeun") "세은:" else "민서:"
+    for(id in names(crlf[[owner]]$values))
+      stopifnot(identical(crlf[[owner]]$values[[id]],z$values[[paste0(label,id)]]))
+  }
+  # 줄바꿈 외의 내용 변경은 허용하지 않는다. 변조한 복사본을 데이터 생성에 쓰지 않는다.
+  changed<-cm$snapshot[1]
+  bytes<-readBin(changed,"raw",n=file.info(changed)$size)
+  writeBin(c(bytes,charToRaw(" ")),changed)
+  rejection<-tryCatch({candidate_verify_snapshots(cm);NULL},error=function(e) conditionMessage(e))
+  stopifnot(candidate_text_md5_lf(changed)!=cm$md5_lf[1],length(rejection)==1L,
+    grepl("참조 스냅숏 내용 불일치:",rejection,fixed=TRUE))
   # 회귀용 유효값은 유지하고 대상 제한 표의 모름 코드만 정확히 바꿨는지 원자료와 대조한다.
   wh<-as.numeric(raw$EC_wht_23)
   for(k in names(z$scopes)) {
@@ -79,5 +111,5 @@ local({
     dif<-abs(outer(remain,remain,`-`))
     stopifnot(!any(dif>0 & dif<5,na.rm=TRUE))
   }
-  cat("PASS: 가족력·기존 규칙, 결측 겹침·제외순서, 참조 해시, 공개 CSV 11개 재현, 3분모, 중복 원변수, 대상 제한, 근로시간 999 코드, 소수 인원·보완 가림, 단계별 제외 로컬 보관\n")
+  cat("PASS: 가족력·기존 규칙, 결측 겹침·제외순서, LF/CRLF 내용 해시·실제 후보값 일치·내용 변경 탐지, 공개 CSV 11개 재현, 3분모, 중복 원변수, 대상 제한, 근로시간 999 코드, 소수 인원·보완 가림, 단계별 제외 로컬 보관\n")
 })

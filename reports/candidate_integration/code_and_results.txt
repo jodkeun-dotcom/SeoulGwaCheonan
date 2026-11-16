@@ -1,14 +1,16 @@
 # 실행: Rscript tests/test_candidate_integration.R
-# 공개 CSV 11개 재현; 변수별 모름 코드, 작은 칸과 보완 가림, 시나리오 간 차이 검증.
+# Mac에서 LF/CRLF 실제 참조 입력을 비교. Windows R 직접 실행은 별도 확인 필요.
 
 Loaded 2024 data. Diabetes-stage column: HE_DM_HbA1c. Review labels and missing values before analysis.
-조은 후보 29개 점검 완료: /var/folders/2t/2dn3mq815gnddf54sy769vl80000gn/T//RtmpvBqTaM/health_155f45d1a09d6
+조은 후보 29개 점검 완료: /var/folders/2t/2dn3mq815gnddf54sy769vl80000gn/T//Rtmp8IZb99/health_1577a1e840272
 Loaded 2024 data. Diabetes-stage column: HE_DM_HbA1c. Review labels and missing values before analysis.
 Loaded 2024 data. Diabetes-stage column: HE_DM_HbA1c. Review labels and missing values before analysis.
-민서 후보 변수 정리 완료: /var/folders/2t/2dn3mq815gnddf54sy769vl80000gn/T//RtmpvBqTaM/lifestyle_review_155f419bd213c (후보 20개)
+민서 후보 변수 정리 완료: /var/folders/2t/2dn3mq815gnddf54sy769vl80000gn/T//Rtmp8IZb99/lifestyle_review_1577a3266cf83 (후보 20개)
 세 사람 후보 통합: 76행, 같은 원변수 중복 2쌍, 후보 ID 74개. 최종 채택 목록 아님.
 Loaded 2024 data. Diabetes-stage column: HE_DM_HbA1c. Review labels and missing values before analysis.
-PASS: 가족력·기존 규칙, 결측 겹침·제외순서, 참조 해시, 공개 CSV 11개 재현, 3분모, 중복 원변수, 대상 제한, 근로시간 999 코드, 소수 인원·보완 가림, 단계별 제외 로컬 보관
+Loaded 2024 data. Diabetes-stage column: HE_DM_HbA1c. Review labels and missing values before analysis.
+민서 후보 변수 정리 완료: /var/folders/2t/2dn3mq815gnddf54sy769vl80000gn/T//Rtmp8IZb99/lifestyle_review_1577a4832a0be (후보 20개)
+PASS: 가족력·기존 규칙, 결측 겹침·제외순서, LF/CRLF 내용 해시·실제 후보값 일치·내용 변경 탐지, 공개 CSV 11개 재현, 3분모, 중복 원변수, 대상 제한, 근로시간 999 코드, 소수 인원·보완 가림, 단계별 제외 로컬 보관
 
 # 실행환경
 R version 4.6.1 (2026-06-24)

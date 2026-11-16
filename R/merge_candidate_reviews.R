@@ -1,12 +1,11 @@
 # #32 후보표 통합: PR35·36 코드 스냅숏의 정의를 사용한다. 회귀·변수선택 없음.
 # 두 PR이 수정되면 references/candidate_review/ 스냅숏과 source_manifest.csv를 갱신하고 재검증한다.
 source("R/check_candidates_health.R",encoding="UTF-8")
+source("R/candidate_snapshot_hash.R",encoding="UTF-8")
 
-load_team_candidates <- function(raw,a) {
-  home <- "references/candidate_review"
+load_team_candidates <- function(raw,a,home="references/candidate_review") {
   manifest<-read.csv(file.path(home,"source_manifest.csv"),fileEncoding="UTF-8",stringsAsFactors=FALSE)
-  stopifnot(all(file.exists(manifest$snapshot)),
-    identical(unname(tools::md5sum(manifest$snapshot)),manifest$md5))
+  candidate_verify_snapshots(manifest)
   see <- new.env(parent=globalenv())
   source(file.path(home,"pr35/R/check_candidate_demographic.R"),local=see,encoding="UTF-8")
   sm <- read.csv(file.path(home,"pr35/reports/candidate_demographic/candidate_list.csv"),fileEncoding="UTF-8",stringsAsFactors=FALSE)

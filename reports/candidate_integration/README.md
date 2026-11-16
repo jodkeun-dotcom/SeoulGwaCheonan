@@ -50,6 +50,6 @@ review <- merge_candidate_reviews() # 기본: reports/candidate_integration/loca
 source("tests/test_candidate_integration.R", encoding="UTF-8")
 ```
 
-Mac R 4.6.1에서 공개 CSV 11개 재현, 3범위 분모, 동일 원변수 대조, 가족력 경계 사례·기존 규칙 보존, 대상 제한, 근로시간 모름 코드, 제외 순서·결측 겹침과 소수 인원 보완 가림을 확인했다. Windows 검증은 하지 않았다. 코드와 실제 출력은 code_and_results.txt에 있다. 개인별 후보값·ID·모형객체와 local/의 상세 집계는 Git에 올리지 않는다.
+Mac R 4.6.1에서 공개 CSV 11개 재현, 3범위 분모, 동일 원변수 대조, 가족력 경계 사례·기존 규칙 보존, 대상 제한, 근로시간 모름 코드, 제외 순서·결측 겹침과 소수 인원 보완 가림을 확인했다. 실제 참조 파일과 manifest를 CRLF로 바꾼 임시 복사본에서도 해시·후보 생성 결과가 같고, 내용 변경은 탐지되는지 확인했다. 실제 Windows R 재실행은 아직 하지 않았다. 코드와 실제 출력은 code_and_results.txt에 있다. 개인별 후보값·ID·모형객체와 local/의 상세 집계는 Git에 올리지 않는다.
 
 고정 집계를 의도적으로 갱신할 때만 out_dir="reports/candidate_integration"를 지정한다. 보고서 갱신은 report_candidate_review()를 호출한다. 최종 후보·코딩·필수 유지·교란 기준·후진제거 규칙·새 공통표본은 docs/candidate_joint_decisions.md와 #32 2단계에서 공동 확정해야 한다.

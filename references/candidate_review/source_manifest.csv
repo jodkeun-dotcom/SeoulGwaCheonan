@@ -1,4 +1,4 @@
-"owner","PR","commit","snapshot","md5"
+"owner","PR","commit","snapshot","md5_lf"
 "세은",35,"01fa1e4fcba5cc17d500bac324f5052b20337f9e","references/candidate_review/pr35/R/check_candidate_demographic.R","81ded0623c24f505cb6bb665baadeaa4"
 "세은",35,"01fa1e4fcba5cc17d500bac324f5052b20337f9e","references/candidate_review/pr35/reports/candidate_demographic/candidate_list.csv","5a96d949f75e130ef9b2c96d6f061354"
 "민서",36,"01d7dc2229ea6941f9fa5f96dd20976ee75d8816","references/candidate_review/pr36/R/check_candidates_lifestyle.R","382f542d44655a6fca04419c01fdec98"
