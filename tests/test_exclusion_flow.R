@@ -14,7 +14,7 @@ local({
     # 묶음 단계 = 변수별 순차표의 묶음 합, 순차표 마지막 = 3,914
     all(tapply(d$n_new_excluded, d$block, sum)[unique(d$block)] == f$n_excluded[f$step >= 4]),
     tail(d$n_remaining, 1) == 3914, nrow(d) == 18L,
-    # 공개표에 1~4명 칸 없음
+    # 공개표에 1–4명 칸 없음
     !any(c(f$n_excluded, f$n_remaining, r$relation$n) %in% 1:4),
     r$relation$n[r$relation$item == "기존 표본 중 새 표본에서 빠짐"] == 54)
   message("단계별 제외표 재현 PASS: 6,997 → 4,488 → 3,914, 묶음 합 일치, 공개표 작은 칸 없음")
