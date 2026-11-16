@@ -1,0 +1,51 @@
+"variable","category","n","reference"
+"obesity_type","BMI 비만 아님·복부비만","287",TRUE
+"obesity_type","BMI 비만 아님·복부비만 아님","2,151",FALSE
+"obesity_type","BMI 비만·복부비만 아님","283",FALSE
+"obesity_type","BMI 비만·복부비만","1,193",FALSE
+"sex","남자","1,660",TRUE
+"sex","여자","2,254",FALSE
+"ho_incm","상","1,152",TRUE
+"ho_incm","하","694",FALSE
+"ho_incm","중하","978",FALSE
+"ho_incm","중상","1,090",FALSE
+"edu","대졸 이상","1,503",TRUE
+"edu","초졸 이하","695",FALSE
+"edu","중졸","484",FALSE
+"edu","고졸","1,232",FALSE
+"marri","유배우","3,023",TRUE
+"marri","사별","358",FALSE
+"marri","이혼","283",FALSE
+"marri","미혼","250",FALSE
+"alone","아니오","3,293",TRUE
+"alone","예","621",FALSE
+"occp","관리자·전문가","577",TRUE
+"occp","사무","377",FALSE
+"occp","서비스·판매","544",FALSE
+"occp","농림어업","127",FALSE
+"occp","기능·기계조작","405",FALSE
+"occp","단순노무","434",FALSE
+"occp","무직","1,450",FALSE
+"town","동","3,105",TRUE
+"town","읍·면","809",FALSE
+"allownc","없음","3,748",TRUE
+"allownc","있음","166",FALSE
+"dm_fh","없음","2,435",TRUE
+"dm_fh","있음","1,343",FALSE
+"dm_fh","모름","136",FALSE
+"smk3","비흡연","2,477",TRUE
+"smk3","과거흡연","908",FALSE
+"smk3","현재흡연","529",FALSE
+"dr_high","아니오","3,463",TRUE
+"dr_high","예","451",FALSE
+"pa_aerobic","실천","1,573",TRUE
+"pa_aerobic","미실천","2,341",FALSE
+"pa_muscle","실천","981",TRUE
+"pa_muscle","미실천","2,933",FALSE
+"sleep","7–8시간","1,869",TRUE
+"sleep","7시간 미만","1,327",FALSE
+"sleep","8시간 초과","718",FALSE
+"mh_stress","아니오","3,008",TRUE
+"mh_stress","예","906",FALSE
+"phq10","아니오","3,776",TRUE
+"phq10","예","138",FALSE
