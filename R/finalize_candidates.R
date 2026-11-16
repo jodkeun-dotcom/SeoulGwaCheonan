@@ -123,7 +123,8 @@ finalize_candidates <- function(out_dir = file.path("reports", "candidate_final"
   save(xy_pub, "final_sample_category_by_dm_stage.csv"); save(xy_check, "final_sample_xy_cell_check.csv")
   write_final_readme(out_dir, spec, cat76, flow, marg, counts, cont, slopes, df, design_df, min_marginal, xy_check)
   message("최종 후보 19개, 새 공통표본 ", sum(ok), "명, 기울기 ", slopes, "개(추론 자유도 약 ", df, ")")
-  invisible(list(spec = spec, decisions = cat76, flow = flow, counts = counts, n = sum(ok), slopes = slopes))
+  invisible(list(spec = spec, decisions = cat76, flow = flow, counts = counts, n = sum(ok), slopes = slopes,
+    values = final, pool = pool, complete = ok))
 }
 
 read_final_spec <- function() data.frame(stringsAsFactors = FALSE,
