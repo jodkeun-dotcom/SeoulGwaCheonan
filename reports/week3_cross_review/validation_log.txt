@@ -1,0 +1,9 @@
+Loaded 2024 data. Diabetes-stage column: HE_DM_HbA1c. Review labels and missing values before analysis.
+모형 3 부분 비례오즈: 3,968명, 모형 2 비교·진단·안정성·표준화 확률 저장: /var/folders/2t/2dn3mq815gnddf54sy769vl80000gn/T//RtmpsyM9dG/model3_ppo_test_14586532c4a5b
+모형 3 PPO 검증 PASS: 분석 CSV 10개 재현·현재 환경 버전 기록 확인, PR28 모형2, 기존 전체진단, 독립 Wald, delta SE, 중첩·순서/contrast 불변, 기존 결과 보존
+Loaded 2024 data. Diabetes-stage column: HE_DM_HbA1c. Review labels and missing values before analysis.
+모형 3 부분 비례오즈: 3,968명, 모형 2 비교·진단·안정성·표준화 확률 저장: /var/folders/2t/2dn3mq815gnddf54sy769vl80000gn/T//RtmpsyM9dG/final_models_145864865bc8a/ppo
+Loaded 2024 data. Diabetes-stage column: HE_DM_HbA1c. Review labels and missing values before analysis.
+모형 1 svy_vglm 통합용 결과 완료: /var/folders/2t/2dn3mq815gnddf54sy769vl80000gn/T//RtmpsyM9dG/final_models_145864865bc8a/model1
+최종 표·그림 생성 및 기존 수치 대조 PASS: /var/folders/2t/2dn3mq815gnddf54sy769vl80000gn/T//RtmpsyM9dG/final_report_test_14586388d5b4f
+최종 통합 검증 PASS: 수치 재현·변수 수·공통 인원·기존 결과 보존·PNG 생성
