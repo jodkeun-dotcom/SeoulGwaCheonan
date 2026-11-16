@@ -1,5 +1,5 @@
 # 기존 분석을 바꾸지 않고 모형 3/통합 결과의 출처와 산술·연결 관계를 재검증한다.
-run_week3_cross_review <- function(out_dir = "reports/week3_cross_review") {
+run_week3_cross_review <- function(out_dir = "reports/week3_cross_review/local") {
   baseline_path <- "reports/week3_cross_review/source_baseline.csv"
   base <- read.csv(baseline_path, stringsAsFactors=FALSE)
   dir.create(out_dir, recursive=TRUE, showWarnings=FALSE)

@@ -64,4 +64,6 @@ source("R/run_week3_cross_review.R", encoding="UTF-8")
 run_week3_cross_review()
 ```
 
+기본 출력은 Git에서 제외하는 `reports/week3_cross_review/local/`이다. 재실행 로그·현재 환경 버전·점검표는 여기에 저장하며 커밋된 검토 기록은 덮어쓰지 않는다. 검토용 스냅샷을 의도적으로 갱신할 때만 `run_week3_cross_review(out_dir="reports/week3_cross_review")`를 사용한다.
+
 이 스크립트는 위 기준 커밋의 88개 원본 파일이 동일한지 먼저 검사한다. 이후 해당 원본이 변경됐다면 baseline 실패를 무시하지 말고 변경된 분석/결과를 다시 검토한 뒤 새 기준 기록을 작성한다. 글꼴이 다른 환경의 임시 생성 PNG 바이트가 동일해야 한다는 뜻은 아니다.
