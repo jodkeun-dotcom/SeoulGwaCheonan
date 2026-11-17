@@ -1,0 +1,10 @@
+실행: source("R/prepare_three_model_comparison.R"); prepare_three_model_comparison()
+R 버전: 4.6.1
+준비 결과: 모형 3행 / OR 9행 / 보정 확률 36행
+민서 미제출 칸: 모형 1행, OR 3행, 확률 12행의 수치 NA 유지
+원본 OR 6개·보정 확률 24개 값 보존 확인: PASS
+텍스트 산출물 LF 확인: PASS
+한글 PNG 그림 2개 생성 후 시각 확인
+분석 재적합·변수 선택·최종 모형 채택은 실행하지 않음
+리뷰 수정: 확률 x축 눈금 제거·라벨 아래 이동, OR/CI 오른쪽 별도 패널
+재생성 테스트 tests/test_three_model_preparation.R: PASS

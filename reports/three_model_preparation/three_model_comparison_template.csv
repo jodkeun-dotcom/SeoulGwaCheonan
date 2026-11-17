@@ -1,0 +1,4 @@
+"model","label","status","n","predictors","slopes","design_df","denominator_df","remaining_PO_F","remaining_PO_df1","remaining_PO_df2","remaining_PO_p","termination","drinking"
+"start19","시작 모형 (19개)","재적합·검증 완료",3914,19,37,161,124,1.21988581878296,33,90,0.22895712810143,"해당 없음","고위험음주"
+"result_pending","축소/중단 모형 (미제출)","민서 결과 미제출",NA,NA,NA,NA,NA,NA,NA,NA,NA,"미확정: 정상 종료/누적 중단 구분 필요","미확정"
+"original_model3","기존 모형 3 (9개)","재적합·검증 완료",3914,9,19,161,142,1.25845193339447,15,126,0.238420756347649,"해당 없음","월간음주"
