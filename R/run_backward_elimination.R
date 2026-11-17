@@ -10,10 +10,23 @@ if (dir.exists(".Rlib")) .libPaths(c(normalizePath(".Rlib"), .libPaths()))
 be_rules <- list(alpha = 0.05, maxit = 100L, epsilon = 1e-9, prob_tol = 1e-8, rank_tol = 1e-10,
   restart_tol = 1e-5, tie_tol = 1e-10, forced = c("obesity_type", "age", "sex"))
 
-run_backward_elimination <- function(out_dir = file.path("reports", "backward_elimination", "elimination")) {
+# 일반 비례오즈 계수(가족력 대비당 1개)를 부분 비례오즈 계수 배치(가족력 대비당 경계 2개)로 펼친다.
+# 부분 비례오즈 적합 성공 여부와 관계없이 초기값을 만들 수 있게 이름 규칙만으로 만든다(#40 4절 재시도).
+be_po_start <- function(bp, has_fh) {
+  nm <- names(bp)
+  out <- lapply(seq_along(bp), function(i)
+    if (has_fh && startsWith(nm[i], "dm_fh")) stats::setNames(rep(bp[[i]], 2), paste0(nm[i], c(":1", ":2")))
+    else stats::setNames(bp[[i]], nm[i]))
+  unlist(out)
+}
+
+# rules·inject는 테스트 전용 인자다. 실제 실행은 기본값(be_rules, 주입 없음)만 쓴다.
+# inject = list(vars = 변수 묶음, mode = "fit_error_base" | "fit_error_always" | "check_error_base")
+run_backward_elimination <- function(out_dir = file.path("reports", "backward_elimination", "elimination"),
+                                     rules = be_rules, inject = NULL) {
   for (p in c("haven", "survey", "VGAM", "svyVGAM"))
     if (!requireNamespace(p, quietly = TRUE)) stop("먼저 setup_week3.R을 실행하세요.", call. = FALSE)
-  R <- be_rules
+  R <- rules
   source("R/effect_change_decision.R", encoding = "UTF-8")
   source("R/finalize_candidates.R", encoding = "UTF-8")
   tmp <- tempfile("candidate_final_"); on.exit(unlink(tmp, recursive = TRUE), add = TRUE)
@@ -26,7 +39,8 @@ run_backward_elimination <- function(out_dir = file.path("reports", "backward_el
   raw <- read_knhanes_2024(); a <- make_analysis_data(raw)
   order_list <- z$spec$variable                       # #39 final_candidate_list.csv 순서(동률 2순위)
   stopifnot(length(order_list) == 19L, identical(order_list, names(z$values)), z$n == 3914L,
-    identical(order_list[1:3], R$forced))
+    identical(order_list[1:3], c("obesity_type", "age", "sex")), all(R$forced %in% order_list))
+  max_removals <- length(setdiff(order_list, R$forced))   # #40 5절: 시작 시 제거 가능 변수 수(기본 16)
   for (k in order_list) raw[[k]] <- z$values[[k]]
   raw$dm_stage <- a$dm_stage; raw$start_complete <- z$complete
   design <- subset(make_knhanes_design(raw), start_complete)
@@ -34,26 +48,34 @@ run_backward_elimination <- function(out_dir = file.path("reports", "backward_el
   stopifnot(n == 3914L, design_df == 161)
 
   # 적합: 가족력이 있으면 가족력만 경계별, 없으면 일반 비례오즈(#40 1절). 경고는 실패로 기록.
+  injected <- function(vars, coefstart, modes) !is.null(inject) && setequal(vars, inject$vars) &&
+    inject$mode %in% modes && (inject$mode == "fit_error_always" || is.null(coefstart))
   fit_model <- function(vars, coefstart = NULL) {
     w <- character()
     par <- if ("dm_fh" %in% vars) FALSE ~ dm_fh else TRUE
-    m <- tryCatch(withCallingHandlers(svyVGAM::svy_vglm(reformulate(vars, "dm_stage"), design = design,
+    m <- tryCatch({
+      if (injected(vars, coefstart, c("fit_error_base", "fit_error_always"))) stop("테스트용 주입 오류(적합)")
+      withCallingHandlers(svyVGAM::svy_vglm(reformulate(vars, "dm_stage"), design = design,
         family = VGAM::cumulative(parallel = par, reverse = TRUE),
         control = VGAM::vglm.control(maxit = R$maxit, epsilon = R$epsilon), coefstart = coefstart),
-      warning = function(e) { w <<- c(w, conditionMessage(e)); invokeRestart("muffleWarning") }),
-      error = function(e) structure(list(message = conditionMessage(e)), class = "fit_error"))
-    list(model = m, vars = vars, warnings = unique(w))
+      warning = function(e) { w <<- c(w, conditionMessage(e)); invokeRestart("muffleWarning") })
+    }, error = function(e) structure(list(message = conditionMessage(e)), class = "fit_error"))
+    list(model = m, vars = vars, warnings = unique(w),
+      inject_check = injected(vars, coefstart, "check_error_base"))
   }
+  failed_check <- function(reason) list(pass = FALSE, reason = reason, iterations = NA, warnings = NA,
+    min_cov_eigen = NA, eigen_ratio = NA, prob_ok = FALSE)
   groups_of <- function(slopes, vars) {
     g <- lapply(vars, function(k) slopes[startsWith(slopes, k)]); names(g) <- vars
     stopifnot(!anyDuplicated(unlist(g)), setequal(unlist(g, use.names = FALSE), slopes))
     g
   }
   # #40 4절 실패 정의. 허용오차는 판정에만 쓰고 값을 고치지 않는다.
-  check_fit <- function(f) {
-    if (inherits(f$model, "fit_error"))
-      return(list(pass = FALSE, reason = paste("적합 오류:", f$model$message), iterations = NA, warnings = NA,
-        min_cov_eigen = NA, eigen_ratio = NA, prob_ok = FALSE))
+  # 점검 중 오류도 같은 실패·재시도 경로로 보낸다.
+  check_fit <- function(f) tryCatch(check_fit_raw(f), error = function(e) failed_check(paste("점검 오류:", conditionMessage(e))))
+  check_fit_raw <- function(f) {
+    if (inherits(f$model, "fit_error")) return(failed_check(paste("적합 오류:", f$model$message)))
+    if (isTRUE(f$inject_check)) stop("테스트용 주입 오류(점검)")
     m <- f$model; b <- coef(m); V <- vcov(m)[names(b), names(b), drop = FALSE]
     slopes <- names(b)[!grepl("^\\(Intercept\\)", names(b))]
     g <- groups_of(slopes, f$vars); df2 <- design_df - length(slopes)
@@ -72,26 +94,31 @@ run_backward_elimination <- function(out_dir = file.path("reports", "backward_el
   }
   # 실패 시 대응 1(#40 4절): 일반 비례오즈 적합값과 그 절반에서 재적합. 둘 다 모든 점검을 통과하고
   # 서로 최대 계수 차이 < 1e-5일 때만 성공으로 보고 첫 재적합을 쓴다.
+  # 기본 부분 비례오즈 적합이 실패해도(오류 포함) 초기값을 만들 수 있도록, 일반 비례오즈 적합값을
+  # 이름 규칙으로 펼친다. 실패 시 이유를 돌려준다.
   retry_fit <- function(vars) {
-    po <- fit_model(vars); if (inherits(po$model, "fit_error")) return(NULL)   # 계수 배치(이름) 확인용
-    # 일반 비례오즈 적합값을 부분 비례오즈 계수 배치로 옮긴다(가족력은 두 경계에 같은 값).
     pom <- tryCatch(suppressWarnings(svyVGAM::svy_vglm(reformulate(vars, "dm_stage"), design = design,
       family = VGAM::cumulative(parallel = TRUE, reverse = TRUE),
       control = VGAM::vglm.control(maxit = R$maxit, epsilon = R$epsilon))), error = function(e) NULL)
-    if (is.null(pom)) return(NULL)
-    bp <- coef(pom); target <- names(coef(po$model))
-    start <- vapply(target, function(nm) { base <- sub(":[12]$", "", nm)
-      if (nm %in% names(bp)) bp[[nm]] else if (base %in% names(bp)) bp[[base]] else NA_real_ }, numeric(1))
-    if (anyNA(start)) return(NULL)
+    if (is.null(pom)) return(list(ok = FALSE, reason = "재시도 실패: 일반 비례오즈 초기값 적합 오류"))
+    start <- be_po_start(coef(pom), "dm_fh" %in% vars)
     r1 <- fit_model(vars, unname(start)); r2 <- fit_model(vars, unname(start) * .5)
     k1 <- check_fit(r1); k2 <- check_fit(r2)
-    if (!k1$pass || !k2$pass || max(abs(k1$b - k2$b)) >= R$restart_tol) return(NULL)
-    list(fit = r1, check = k1)
+    if (!k1$pass || !k2$pass)
+      return(list(ok = FALSE, reason = paste0("재시도 실패: 초기값 재적합 점검 미통과(", k1$reason, " / ", k2$reason, ")")))
+    if (!identical(names(k1$b), names(start)))
+      return(list(ok = FALSE, reason = "재시도 실패: 초기값 계수 배치 불일치"))
+    d <- max(abs(k1$b - k2$b))
+    if (d >= R$restart_tol) return(list(ok = FALSE, reason = paste0("재시도 실패: 두 재적합 차이 ", signif(d, 3))))
+    list(ok = TRUE, fit = r1, check = k1, reason = "")
   }
   fit_checked <- function(vars) {
     f <- fit_model(vars); k <- check_fit(f); retried <- FALSE
-    if (!k$pass) { r <- retry_fit(vars); retried <- TRUE
-      if (!is.null(r)) { f <- r$fit; k <- r$check } }
+    if (!k$pass) {
+      first <- k$reason; r <- retry_fit(vars); retried <- TRUE
+      if (r$ok) { f <- r$fit; k <- r$check; k$reason <- paste0("기본 적합 실패(", first, ") 후 재시도 성공") }
+      else k$reason <- paste0("기본 적합 실패(", first, "); ", r$reason)
+    }
     list(fit = f, check = k, retried = retried)
   }
   # 변수 단위 설계 기반 공동 Wald F(#40 2절). 분모 df = 실제 degf − 현재 모형 기울기 수.
@@ -128,7 +155,8 @@ run_backward_elimination <- function(out_dir = file.path("reports", "backward_el
 
   repeat {
     step <- step + 1L
-    if (step > 16L) stop("최대 단계 수(16)를 넘었습니다.", call. = FALSE)
+    # 최대 제거 횟수는 제거 채택 수에 적용한다. 모두 제거한 뒤의 마지막 종료 판정 반복은 허용한다.
+    if (length(removed) > max_removals) stop("제거 채택 수가 시작 시 제거 가능 변수 수를 넘었습니다.", call. = FALSE)
     k <- current$check
     # 1. 현재 모형 누적 감시(#41): 현재 vs 시작 비만 유형 OR 변화 ≥ 10%면 새 제거 시도 전에 멈춘다.
     dc <- k$b[names(beta_start)] - beta_start

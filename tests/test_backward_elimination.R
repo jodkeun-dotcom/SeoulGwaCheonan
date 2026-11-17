@@ -43,6 +43,28 @@ local({
     bytes <- readBin(file.path(dest, f), "raw", file.size(file.path(dest, f)))
     stopifnot(!any(bytes == as.raw(13)))
   }
+  # 실행 경계 점검(조은 PR #49 리뷰): 아래는 테스트 전용 주입·규칙이며 커밋 산출물과 무관하다.
+  order_list <- utils::read.csv("reports/candidate_final/final_candidate_list.csv", fileEncoding = "UTF-8")$variable
+  step1_trial <- setdiff(order_list, at$variable[at$step == 1 & at$attempt == 1])
+  run_tmp <- function(...) { d <- tempfile("be_case_"); on.exit(unlink(d, recursive = TRUE))
+    suppressMessages(run_backward_elimination(out_dir = d, ...)) }
+  # (가) 1단계 시험 모형의 기본 적합 오류 → 일반 비례오즈 초기값·그 절반 재시도 성공, 결과 동일
+  for (mode in c("fit_error_base", "check_error_base")) {
+    x <- run_tmp(inject = list(vars = step1_trial, mode = mode)); a1 <- x$attempts[x$attempts$step == 1, ]
+    stopifnot(x$stop_type == r$stop_type, identical(x$removed, r$removed), identical(x$final_vars, r$final_vars),
+      a1$trial_retried[1], a1$trial_pass[1], grepl("재시도 성공", a1$trial_reason[1]),
+      isTRUE(all.equal(x$final_or$log_OR, r$final_or$log_OR, tolerance = 1e-5)))
+  }
+  # (나) 재시도도 실패 → 자동 제거 없이 estimation_failure_stop, 이력·산출물 보존
+  x <- run_tmp(inject = list(vars = step1_trial, mode = "fit_error_always"))
+  stopifnot(x$stop_type == "estimation_failure_stop", length(x$removed) == 0L, nrow(x$attempts) == 1L,
+    x$attempts$action == "중단", !x$attempts$trial_pass, grepl("재시도 실패", x$attempts$trial_reason),
+    identical(x$final_vars, order_list))
+  # (다) 제거 가능 변수를 모두 제거한 뒤에도 마지막 종료 판정을 한다(필수 유지를 늘린 테스트 규칙)
+  keep2 <- c("phq10", "pa_aerobic")
+  x <- run_tmp(rules = modifyList(be_rules, list(forced = setdiff(order_list, keep2))))
+  stopifnot(x$stop_type == "normal_end", setequal(x$removed, keep2), max(x$tests$step) == 3L,
+    all(x$tests$role[x$tests$step == 3] == "필수 유지"))
   message("후진제거 재현 PASS: ", r$stop_type, ", 제거 ", length(r$removed), "개, 보호 ", length(r$protected),
-    "개, 결과 모형 변수 ", length(r$final_vars), "개. 규칙 점검(최대 p·10%·필수 유지·재진입 없음) 통과, LF")
+    "개, 결과 모형 변수 ", length(r$final_vars), "개. 규칙 점검(최대 p·10%·필수 유지·재진입 없음), 실행 경계(적합·점검 오류 재시도 성공/실패, 전부 제거 후 종료 판정) 통과, LF")
 })
