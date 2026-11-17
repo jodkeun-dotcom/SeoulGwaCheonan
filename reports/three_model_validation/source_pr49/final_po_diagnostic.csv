@@ -1,0 +1,11 @@
+"test","role","F","numerator_df","denominator_df","p"
+"family","protocol: family relaxation",17.6990348649488,2,134,1.5106186840507e-07
+"remaining_joint","protocol: remaining constraints with free family",1.00953366388146,11,134,0.44144176881677
+"all","original overall diagnostic",3.65294232270492,13,134,5.93730704963674e-05
+"obesity_type","exploratory only",1.90794545131301,3,134,0.131308513037927
+"age","exploratory only",0.000524665187456848,1,134,0.981759670303351
+"sex","exploratory only",1.26554541480365,1,134,0.26261503197385
+"edu","exploratory only",0.610537552282263,3,134,0.609300589790739
+"smk3","exploratory only",0.478148867868946,2,134,0.620983495074253
+"pa_muscle","exploratory only",0.057958147295042,1,134,0.810120722050015
+
