@@ -31,7 +31,7 @@ plot_three_models <- function(ors, probs, out_dir, font_family = NULL) {
     }
     legend("topright", labels, col = cols, pch = symbols, bty = "n", cex = .95)
     mtext("후진제거 결과는 검증 대상이며 최종 모형 채택은 팀 공동 결정", side = 3, line = .8, cex = .85)
-    mtext("선택 후 신뢰구간: 변수 선택 과정을 보정한 확증적 결과가 아님", side = 1, line = 5, cex = .85)
+    mtext("후진제거 결과 모형의 CI는 선택 후 값: 변수 선택 과정을 보정한 확증적 결과가 아님", side = 1, line = 5, cex = .78)
     par(family = font_family, mar = c(7, 1, 6, 1))
     plot.new(); plot.window(xlim = c(0, 1), ylim = c(.5, 4.1), yaxs = "r")
     text(.02, 3.7, "모형  /  OR (95% 신뢰구간)", adj = 0, font = 2)
@@ -63,6 +63,6 @@ plot_three_models <- function(ors, probs, out_dir, font_family = NULL) {
     mtext("같은 3,914명의 공변량 분포에서 보정한 세 모형 예측확률", outer = TRUE, line = 2.5, cex = 1.2, font = 2)
     mtext("단면자료의 보정 확률 · 미래 발병 위험이나 인과효과가 아님", outer = TRUE, line = 1, cex = .9)
     mtext("점: 보정 확률 / 선: 95% CI · 관측 공변량·가중치 분포 고정, 계수 델타 방법", side = 1, outer = TRUE, line = 1, cex = .85)
-    mtext("선택 후 신뢰구간: 변수 선택 과정을 보정한 확증적 결과가 아님", side = 1, outer = TRUE, line = 2.3, cex = .85)
+    mtext("후진제거 결과 모형의 CI는 선택 후 값: 변수 선택 과정을 보정한 확증적 결과가 아님", side = 1, outer = TRUE, line = 2.3, cex = .85)
   }, finally = dev.off())
 }

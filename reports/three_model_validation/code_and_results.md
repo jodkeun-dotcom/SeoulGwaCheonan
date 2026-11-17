@@ -200,7 +200,7 @@ run_three_model_validation <- function(out_dir = "reports/three_model_validation
   cat("최대 조정 GVIF\n"); print(aggregate(adjusted_GVIF ~ model, gvif, max))
   print(ors[, c("model", "contrast", "OR", "lower", "upper")])
   print(probs[, c("model", "obesity_type", "stage", "probability", "lower", "upper")])
-  cat("선택 후 p·CI는 탐색적 결과; 비유의 진단은 가정 충족 증명이 아님; 팀 최종 채택은 별도\n")
+  cat("후진제거 결과 모형의 선택 후 p·CI는 탐색적 결과; 비유의 진단은 가정 충족 증명이 아님; 팀 최종 채택은 별도\n")
   invisible(list(tables = tables))
 }
 ```
@@ -241,7 +241,7 @@ plot_three_models <- function(ors, probs, out_dir, font_family = NULL) {
     }
     legend("topright", labels, col = cols, pch = symbols, bty = "n", cex = .95)
     mtext("후진제거 결과는 검증 대상이며 최종 모형 채택은 팀 공동 결정", side = 3, line = .8, cex = .85)
-    mtext("선택 후 신뢰구간: 변수 선택 과정을 보정한 확증적 결과가 아님", side = 1, line = 5, cex = .85)
+    mtext("후진제거 결과 모형의 CI는 선택 후 값: 변수 선택 과정을 보정한 확증적 결과가 아님", side = 1, line = 5, cex = .78)
     par(family = font_family, mar = c(7, 1, 6, 1))
     plot.new(); plot.window(xlim = c(0, 1), ylim = c(.5, 4.1), yaxs = "r")
     text(.02, 3.7, "모형  /  OR (95% 신뢰구간)", adj = 0, font = 2)
@@ -273,7 +273,7 @@ plot_three_models <- function(ors, probs, out_dir, font_family = NULL) {
     mtext("같은 3,914명의 공변량 분포에서 보정한 세 모형 예측확률", outer = TRUE, line = 2.5, cex = 1.2, font = 2)
     mtext("단면자료의 보정 확률 · 미래 발병 위험이나 인과효과가 아님", outer = TRUE, line = 1, cex = .9)
     mtext("점: 보정 확률 / 선: 95% CI · 관측 공변량·가중치 분포 고정, 계수 델타 방법", side = 1, outer = TRUE, line = 1, cex = .85)
-    mtext("선택 후 신뢰구간: 변수 선택 과정을 보정한 확증적 결과가 아님", side = 1, outer = TRUE, line = 2.3, cex = .85)
+    mtext("후진제거 결과 모형의 CI는 선택 후 값: 변수 선택 과정을 보정한 확증적 결과가 아님", side = 1, outer = TRUE, line = 2.3, cex = .85)
   }, finally = dev.off())
 }
 ```
@@ -417,7 +417,7 @@ plot_three_models <- function(ors, probs, out_dir, font_family = NULL) {
 34 0.2945627 0.3414148
 35 0.3978906 0.4355146
 36 0.2454047 0.2874381
-선택 후 p·CI는 탐색적 결과; 비유의 진단은 가정 충족 증명이 아님; 팀 최종 채택은 별도
+후진제거 결과 모형의 선택 후 p·CI는 탐색적 결과; 비유의 진단은 가정 충족 증명이 아님; 팀 최종 채택은 별도
 ```
 
 단계별 대조 및 추론 수치는 CSV에 반올림 전 값으로 함께 보존한다. 최종 모형 채택은 팀 공동 결정 전이다.

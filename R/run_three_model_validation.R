@@ -192,6 +192,6 @@ run_three_model_validation <- function(out_dir = "reports/three_model_validation
   cat("최대 조정 GVIF\n"); print(aggregate(adjusted_GVIF ~ model, gvif, max))
   print(ors[, c("model", "contrast", "OR", "lower", "upper")])
   print(probs[, c("model", "obesity_type", "stage", "probability", "lower", "upper")])
-  cat("선택 후 p·CI는 탐색적 결과; 비유의 진단은 가정 충족 증명이 아님; 팀 최종 채택은 별도\n")
+  cat("후진제거 결과 모형의 선택 후 p·CI는 탐색적 결과; 비유의 진단은 가정 충족 증명이 아님; 팀 최종 채택은 별도\n")
   invisible(list(tables = tables))
 }
