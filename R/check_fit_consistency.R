@@ -1,7 +1,8 @@
 # 세은 #32 공동 완료 기준: "모든 적합 단계의 공통표본·복합표본 설계·변수 기준 일치 확인".
 # 머지된 각 PR의 커밋된 집계 CSV만 읽어 서로 대조한다(원자료·재적합 없음, 누구나 실행 가능).
 # 대상: #39 후보·표본, #43 제외표, #44 시작 모형 점검, #45 단순 회귀, #46 시작 모형·기존 모형 3, #47 0단계.
-# 후진제거 단계 기록(민서 1단계 이후)이 머지되면 그 파일을 같은 방식으로 추가한다(아래 STEP_LOG).
+# 후진제거 단계 기록(#49, 민서 1단계 이후)이 머지되면 그 파일을 같은 방식으로 추가한다(아래 STEP_LOG).
+# 이 도구는 집계값의 일치를 확인한다. 개인별 포함 ID·PSU 배치의 동일성은 원자료로 검증한 각 PR에 근거한다.
 
 check_fit_consistency <- function(out_dir = "reports/fit_consistency", root = ".") {
   rd <- function(f) utils::read.csv(f, fileEncoding = "UTF-8", stringsAsFactors = FALSE, check.names = FALSE)
@@ -112,14 +113,22 @@ check_fit_consistency <- function(out_dir = "reports/fit_consistency", root = ".
         all(pp$denominator_df_46 == pp$denominator_df_47), "21행, 상대 차이 < 1e-8")
   rs <- c(`#44` = max(num(d$rs44$max_coef_difference)), `#46` = max(d$rs46$max_coef_difference[d$rs46$model == "start19"]))
   add("결과 일치", "시작 모형 재시작 최대 계수 차이", "#44, #46", signif(rs, 3), all(rs < 1e-5), "모두 < 1e-5")
-  add("결과 일치", "단순 회귀·시작 모형 적합 점검", "#44, #45, #46",
-      c(sum(d$uni_t$all_checks_pass), all(d$smc$pass %in% c(TRUE, "TRUE", NA, "NA", ""))),
-      all(d$uni_t$all_checks_pass) && all(d$mc46$numerical_checks_pass), "모두 통과")
+  # 필수 판정은 TRUE여야 통과다. FALSE와 NA는 실패로 센다. #44에서 기준이 "참고"로 시작하는 행만 NA를 허용한다.
+  is_true <- function(x) !is.na(x) & toupper(as.character(x)) == "TRUE"
+  ref44 <- grepl("^참고", d$smc$criterion)
+  ok44 <- all(is_true(d$smc$pass[!ref44])) && all(is.na(d$smc$pass[ref44]) | is_true(d$smc$pass[ref44]))
+  ok45 <- nrow(d$uni_t) == 19L && all(is_true(d$uni_t$all_checks_pass))
+  ok46 <- all(is_true(d$mc46$numerical_checks_pass)) && all(is_true(d$mc46$structure_ok))
+  add("결과 일치", "적합 점검: #44 필수 점검 · #45 단순 회귀 19개 · #46 두 모형", "#44, #45, #46",
+      c(paste0("#44 필수 ", sum(is_true(d$smc$pass[!ref44])), "/", sum(!ref44)),
+        paste0("#45 ", sum(is_true(d$uni_t$all_checks_pass)), "/", nrow(d$uni_t)),
+        paste0("#46 ", sum(is_true(d$mc46$numerical_checks_pass) & is_true(d$mc46$structure_ok)), "/", nrow(d$mc46))),
+      ok44 && ok45 && ok46, "필수 판정 모두 TRUE(FALSE·NA는 실패, #44 참고 행만 NA 허용)")
 
   # 5) 아직 대조하지 못한 단계 ------------------------------------------------------------------
-  STEP_LOG <- file.path(root, "reports/backward_elimination/step_log.csv")   # 민서 1단계 이후 단계 기록(예상 경로)
+  STEP_LOG <- file.path(root, "reports/backward_elimination/elimination/step_models.csv")   # #49 단계별 적합 기록
   pending <- data.frame(stage = c("후진제거 1단계 이후 각 단계", "축소/중단 모형", "축소 모형 진단·세 모형 비교"),
-    status = if (file.exists(STEP_LOG)) "파일 있음: 대조 추가 필요" else "아직 없음(민서 결과 대기)",
+    status = if (file.exists(STEP_LOG)) "파일 있음: 대조 추가 필요" else "아직 없음(#49 머지 대기)",
     what_to_check = c("단계별 n = 3,914, df2 = 161 − 그 단계 기울기 수, 변수 코딩 = #39",
                       "n = 3,914, 남은 변수의 계수 수 = #39 n_coef", "#46·#48과 같은 표본·설계"))
 
