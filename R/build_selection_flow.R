@@ -47,14 +47,16 @@ build_selection_flow <- function(out_dir = "reports/selection_flow", root = ".")
       stage2_reason = d$reason, final_variable = if (is.na(fv)) "" else fv,
       stage3_backward = be[1], removed_p = be[2], final_model_p = be[3],
       in_reduced7 = !is.na(fv) && fv %in% fin$variable,
-      in_main_model3 = !is.na(fv) && fv %in% main3, row.names = NULL)
+      # 주 분석 포함 여부는 추가 후보 채택과 따로 본다(예: 월간음주는 추가 후보에서 제외됐지만 주 분석에 포함).
+      in_main_model3 = d$candidate %in% main3, row.names = NULL)
   })
   ob <- data.frame(owner = "공통", candidate = "obesity_type", meaning = "비만 유형(핵심 노출)",
     stage1_note = "연구 질문의 핵심 X", stage2_decision = "최종 후보", stage2_reason_group = "핵심 노출(고정)",
     stage2_reason = "연구 질문", final_variable = "obesity_type", stage3_backward = "필수 유지", removed_p = "",
     final_model_p = sprintf("%.3g", fin$p[fin$variable == "obesity_type"]), in_reduced7 = TRUE, in_main_model3 = TRUE)
   flow <- rbind(ob, do.call(rbind, rows))
-  stopifnot(sum(flow$stage2_decision == "최종 후보") == 19L, sum(flow$in_reduced7) == 7L,
+  stopifnot(sum(flow$in_main_model3) == 9L, setequal(flow$candidate[flow$in_main_model3], main3),
+            sum(flow$stage2_decision == "최종 후보") == 19L, sum(flow$in_reduced7) == 7L,
             length(unique(flow$final_variable[flow$final_variable != ""])) == 19L)
 
   # 2) 단계별 인원(후보 수) 요약
