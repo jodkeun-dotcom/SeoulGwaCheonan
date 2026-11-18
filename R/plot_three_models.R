@@ -30,7 +30,7 @@ plot_three_models <- function(ors, probs, out_dir, font_family = NULL) {
       points(d$OR, yy, col = cols[i], pch = symbols[i], cex = 1.2)
     }
     legend("topright", labels, col = cols, pch = symbols, bty = "n", cex = .95)
-    mtext("후진제거 결과는 검증 대상이며 최종 모형 채택은 팀 공동 결정", side = 3, line = .8, cex = .85)
+    mtext("보조 분석: 후보 확장·후진제거 민감도 / 주 분석 모형 3은 원래 3,968명", side = 3, line = .8, cex = .85)
     mtext("후진제거 결과 모형의 CI는 선택 후 값: 변수 선택 과정을 보정한 확증적 결과가 아님", side = 1, line = 5, cex = .78)
     par(family = font_family, mar = c(7, 1, 6, 1))
     plot.new(); plot.window(xlim = c(0, 1), ylim = c(.5, 4.1), yaxs = "r")
