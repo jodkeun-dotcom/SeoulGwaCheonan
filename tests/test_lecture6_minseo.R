@@ -55,7 +55,8 @@ local({
   stopifnot(identical(as.integer(mc3$slopes), c(37L, 15L, 19L)),
     identical(as.integer(mc3$denominator_df), c(124L, 146L, 142L)), all(mc3$n == 3914L))
 
-  # 모형 3 X 기울기 17개 = 비만 3·나이 1·성별 1·가족력 2·신체활동 1·흡연 2·음주 1·소득 3·교육 3, PPO는 +2
+  # 모형 3 공통 기울기 17개(가족력 포함) = 비만 3·나이 1·성별 1·가족력 2·신체활동 1·흡연 2·음주 1·소득 3·교육 3
+  # = X 15 + F 2, PPO는 F가 경계별로 +2
   stopifnot(sum(c(3, 1, 1, 2, 1, 2, 1, 3, 3)) == 17, 17 - 2 == 15, 161 - (17 + 2) == 142, 161 - (2 * 17 + 2 - 1) == 126)
 
   f <- "reports/lecture6_minseo/README.md"
