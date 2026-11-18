@@ -8,7 +8,7 @@ local({
   rd <- function(p) read.csv(p, fileEncoding = "UTF-8", stringsAsFactors = FALSE, colClasses = "character")
   for (f in c("consistency_checks.csv", "pending_stages.csv"))
     stopifnot(identical(rd(file.path(dest, f)), rd(file.path("reports/fit_consistency", f))))
-  stopifnot(nrow(r$checks) == 21L, all(r$checks$pass))
+  stopifnot(nrow(r$checks) == 30L, all(r$checks$pass), all(r$pending$status == "대조 완료(5절)"))
 
   # 복사본의 CSV 하나를 고쳐 실행하고, 지정한 검사만 실패하는지 본다.
   fit_item <- "적합 점검: #44 필수 점검 · #45 단순 회귀 19개 · #46 두 모형"
@@ -40,5 +40,11 @@ local({
   # (바) #46 기존 모형 3의 수치 점검이 FALSE → 실패
   mutate("reports/additional_validation/model_comparison.csv",
          function(x) { x$numerical_checks_pass[x$model == "original_model3"] <- FALSE; x }, fit_item)
-  message("적합 단계 일치 확인 재현 PASS: 21개 검사 통과, 음성 대조 6가지(표본·#44 FALSE/NA·참고 행 NA 허용·#45 NA·#46 FALSE)")
+  # (사) #49 한 단계의 인원을 3,913으로 → 후진제거 단계 인원 검사만 실패
+  mutate("reports/backward_elimination/elimination/step_models.csv",
+         function(x) { x$n[7] <- 3913L; x }, "모든 단계 분석 인원")
+  # (아) #49 한 단계의 분모 df를 1 줄이면 → 분모 df 규칙 검사만 실패
+  mutate("reports/backward_elimination/elimination/step_models.csv",
+         function(x) { x$df2[4] <- x$df2[4] - 1L; x }, "단계별 분모 df = 161 − 그 단계 기울기 수")
+  message("적합 단계 일치 확인 재현 PASS: 30개 검사 통과, 음성 대조 8가지(표본·#44 FALSE/NA·참고 행 NA 허용·#45 NA·#46 FALSE·#49 단계 n·df2)")
 })

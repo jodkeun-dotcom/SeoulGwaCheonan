@@ -1,7 +1,7 @@
 # 세은 #32 공동 완료 기준: "모든 적합 단계의 공통표본·복합표본 설계·변수 기준 일치 확인".
 # 머지된 각 PR의 커밋된 집계 CSV만 읽어 서로 대조한다(원자료·재적합 없음, 누구나 실행 가능).
 # 대상: #39 후보·표본, #43 제외표, #44 시작 모형 점검, #45 단순 회귀, #46 시작 모형·기존 모형 3, #47 0단계.
-# 후진제거 단계 기록(#49, 민서 1단계 이후)이 머지되면 그 파일을 같은 방식으로 추가한다(아래 STEP_LOG).
+# 후진제거 단계 기록(#49)과 축소 모형 독립 검증(#51)도 대조한다(5절, STEP_LOG가 있을 때).
 # 이 도구는 집계값의 일치를 확인한다. 개인별 포함 ID·PSU 배치의 동일성은 원자료로 검증한 각 PR에 근거한다.
 
 check_fit_consistency <- function(out_dir = "reports/fit_consistency", root = ".") {
@@ -125,10 +125,45 @@ check_fit_consistency <- function(out_dir = "reports/fit_consistency", root = ".
         paste0("#46 ", sum(is_true(d$mc46$numerical_checks_pass) & is_true(d$mc46$structure_ok)), "/", nrow(d$mc46))),
       ok44 && ok45 && ok46, "필수 판정 모두 TRUE(FALSE·NA는 실패, #44 참고 행만 NA 허용)")
 
-  # 5) 아직 대조하지 못한 단계 ------------------------------------------------------------------
+  # 5) 후진제거 단계(#49)·축소 모형 독립 검증(#51) ----------------------------------------------------
   STEP_LOG <- file.path(root, "reports/backward_elimination/elimination/step_models.csv")   # #49 단계별 적합 기록
+  if (file.exists(STEP_LOG)) {
+    be <- file.path(root, "reports/backward_elimination/elimination")
+    tv <- file.path(root, "reports/three_model_validation")
+    sm <- rd(STEP_LOG); fin <- rd(file.path(be, "final_variable_tests.csv")); fo <- rd(file.path(be, "final_model_or.csv"))
+    so <- rd(file.path(be, "step_obesity_or.csv")); att <- rd(file.path(be, "step_attempts.csv"))
+    xr <- rd(file.path(tv, "stage_cross_review.csv")); o51 <- rd(file.path(tv, "obesity_OR.csv"))
+    vl <- strsplit(sm$variables, ",\\s*")
+    add("후진제거 단계", "모든 단계 분석 인원", "#49 step_models", range(sm$n), all(sm$n == N), paste0(nrow(sm), "단계 모두 3,914"))
+    add("후진제거 단계", "모든 단계 설계 df", "#49 step_models", unique(sm$design_df), all(sm$design_df == DF), "161")
+    add("후진제거 단계", "단계별 분모 df = 161 − 그 단계 기울기 수", "#49 step_models", range(sm$df2),
+        all(sm$df2 == DF - sm$slope_parameters), "124 → 146")
+    slope_from39 <- vapply(vl, function(v) sum(nc[v]), numeric(1))
+    add("후진제거 단계", "단계별 기울기 수 = 남은 변수의 #39 n_coef 합", "#39, #49", c(sm$slope_parameters[1], tail(sm$slope_parameters, 1)),
+        all(!is.na(slope_from39)) && all(slope_from39 == sm$slope_parameters), "37 → 15")
+    one_out <- all(vapply(seq_along(vl)[-1], function(i) length(setdiff(vl[[i - 1]], vl[[i]])) == 1L &&
+                                                       length(setdiff(vl[[i]], vl[[i - 1]])) == 0L, logical(1)))
+    removed <- att$variable[att$action == "제거 채택"]
+    add("후진제거 단계", "단계마다 한 변수만 제거·재진입 없음·필수 유지 3개 유지", "#49 step_models, step_attempts",
+        length(removed), one_out && all(vapply(vl, function(v) all(c("obesity_type", "age", "sex") %in% v), logical(1))) &&
+          identical(unname(unlist(Map(setdiff, vl[-length(vl)], vl[-1]))), removed), "12개, 기록 순서와 일치")
+    add("후진제거 단계", "결과 모형 변수·분모 df", "#49 step_models, final_variable_tests",
+        c(length(vl[[length(vl)]]), unique(fin$denominator_df)),
+        setequal(vl[[length(vl)]], fin$variable) && all(fin$denominator_df == DF - tail(sm$slope_parameters, 1)), "7개, 146")
+    s0 <- so[so$step == 0, ]; b47 <- d$or47[match(s0$contrast, d$or47$contrast), ]
+    add("결과 일치", "후진제거 0단계 비만 유형 log OR = #47 시작 모형", "#47, #49", signif(max(abs(s0$log_OR - b47$log_OR_start)), 3),
+        max(abs(s0$log_OR - b47$log_OR_start)) < 1e-8, "차이 < 1e-8")
+    r51 <- o51[o51$model == "reduced7", ]; f49 <- fo[fo$variable == "obesity_type", ]
+    f49 <- f49[match(r51$contrast, f49$coefficient), ]
+    add("결과 일치", "결과 모형 비만 유형 log OR·SE: #49 = #51 독립 재적합", "#49, #51",
+        signif(max(abs(c(r51$log_OR - f49$log_OR, r51$SE - f49$SE))), 3),
+        max(abs(c(r51$log_OR - f49$log_OR, r51$SE - f49$SE))) < 1e-8, "차이 < 1e-8")
+    add("결과 일치", "#51 단계별 독립 재적합 대조", "#51 stage_cross_review", c(nrow(xr), sum(is_true(xr$cross_review_pass))),
+        nrow(xr) == nrow(sm) && all(is_true(xr$cross_review_pass)) && all(is_true(xr$numerical_checks_pass)) && all(xr$n == N),
+        "13단계 모두 통과, n 3,914")
+  }
   pending <- data.frame(stage = c("후진제거 1단계 이후 각 단계", "축소/중단 모형", "축소 모형 진단·세 모형 비교"),
-    status = if (file.exists(STEP_LOG)) "파일 있음: 대조 추가 필요" else "아직 없음(#49 머지 대기)",
+    status = if (file.exists(STEP_LOG)) "대조 완료(5절)" else "아직 없음(#49 머지 대기)",
     what_to_check = c("단계별 n = 3,914, df2 = 161 − 그 단계 기울기 수, 변수 코딩 = #39",
                       "n = 3,914, 남은 변수의 계수 수 = #39 n_coef", "#46·#48과 같은 표본·설계"))
 
@@ -137,6 +172,6 @@ check_fit_consistency <- function(out_dir = "reports/fit_consistency", root = ".
   save <- function(x, fn) { con <- file(file.path(out_dir, fn), open = "wb"); on.exit(close(con))
     utils::write.csv(x, con, row.names = FALSE, fileEncoding = "UTF-8") }
   save(checks, "consistency_checks.csv"); save(pending, "pending_stages.csv")
-  message("적합 단계 일치 확인: ", sum(checks$pass), "/", nrow(checks), " 통과. 대기 단계 ", nrow(pending), "개. 저장: ", out_dir)
+  message("적합 단계 일치 확인: ", sum(checks$pass), "/", nrow(checks), " 통과. 후진제거 단계 대조: ", pending$status[1], ". 저장: ", out_dir)
   invisible(list(checks = checks, pending = pending))
 }
