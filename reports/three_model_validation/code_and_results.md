@@ -172,7 +172,7 @@ run_three_model_validation <- function(out_dir = "reports/three_model_validation
   comparison <- comparison[match(names(xs), comparison$model), ]; rownames(comparison) <- NULL
   comparison$stop_type <- c("not_applicable", stop_type, "not_applicable")
   comparison$drinking <- c("고위험음주", "모형에 없음", "월간음주")
-  comparison$adoption <- "팀 공동 결정 전"
+  comparison$adoption <- c("보조: 후보 확장", "보조: 후진제거 민감도", "보조: 같은 새 표본 비교 기준")
   tables <- list(model_comparison = comparison, stage_cross_review = do.call(rbind, audit),
     predictor_design_gvif = gvif, proportional_odds_diagnostic = po, restart_stability = restart,
     obesity_OR = ors, standardized_probabilities = probs, reduced_variable_tests = rw, reduced_model_OR = reduced_or)
@@ -200,7 +200,7 @@ run_three_model_validation <- function(out_dir = "reports/three_model_validation
   cat("최대 조정 GVIF\n"); print(aggregate(adjusted_GVIF ~ model, gvif, max))
   print(ors[, c("model", "contrast", "OR", "lower", "upper")])
   print(probs[, c("model", "obesity_type", "stage", "probability", "lower", "upper")])
-  cat("후진제거 결과 모형의 선택 후 p·CI는 탐색적 결과; 비유의 진단은 가정 충족 증명이 아님; 팀 최종 채택은 별도\n")
+  cat("후진제거 결과 모형의 선택 후 p·CI는 탐색적 결과; 비유의 진단은 가정 충족 증명이 아님; 주 분석은 기존 모형 3·3,968명, 이 비교는 보조 분석\n")
   invisible(list(tables = tables))
 }
 ```
@@ -240,7 +240,7 @@ plot_three_models <- function(ors, probs, out_dir, font_family = NULL) {
       points(d$OR, yy, col = cols[i], pch = symbols[i], cex = 1.2)
     }
     legend("topright", labels, col = cols, pch = symbols, bty = "n", cex = .95)
-    mtext("후진제거 결과는 검증 대상이며 최종 모형 채택은 팀 공동 결정", side = 3, line = .8, cex = .85)
+    mtext("보조 분석: 후보 확장·후진제거 민감도 / 주 분석 모형 3은 원래 3,968명", side = 3, line = .8, cex = .85)
     mtext("후진제거 결과 모형의 CI는 선택 후 값: 변수 선택 과정을 보정한 확증적 결과가 아님", side = 1, line = 5, cex = .78)
     par(family = font_family, mar = c(7, 1, 6, 1))
     plot.new(); plot.window(xlim = c(0, 1), ylim = c(.5, 4.1), yaxs = "r")
@@ -299,10 +299,10 @@ plot_three_models <- function(ors, probs, out_dir, font_family = NULL) {
 1                      33                        90    0.2289571 not_applicable
 2                      11                       134    0.4414418     normal_end
 3                      15                       126    0.2384208 not_applicable
-     drinking        adoption
-1  고위험음주 팀 공동 결정 전
-2 모형에 없음 팀 공동 결정 전
-3    월간음주 팀 공동 결정 전
+     drinking                     adoption
+1  고위험음주              보조: 후보 확장
+2 모형에 없음        보조: 후진제거 민감도
+3    월간음주 보조: 같은 새 표본 비교 기준
       variable q          F numerator_df denominator_df            p
 1 obesity_type 3  68.290211            3            146 1.184693e-27
 2          age 1 235.283086            1            146 3.081300e-32
@@ -417,7 +417,7 @@ plot_three_models <- function(ors, probs, out_dir, font_family = NULL) {
 34 0.2945627 0.3414148
 35 0.3978906 0.4355146
 36 0.2454047 0.2874381
-후진제거 결과 모형의 선택 후 p·CI는 탐색적 결과; 비유의 진단은 가정 충족 증명이 아님; 팀 최종 채택은 별도
+후진제거 결과 모형의 선택 후 p·CI는 탐색적 결과; 비유의 진단은 가정 충족 증명이 아님; 주 분석은 기존 모형 3·3,968명, 이 비교는 보조 분석
 ```
 
-단계별 대조 및 추론 수치는 CSV에 반올림 전 값으로 함께 보존한다. 최종 모형 채택은 팀 공동 결정 전이다.
+단계별 대조 및 추론 수치는 CSV에 반올림 전 값으로 함께 보존한다. #52 합의: 주 분석은 기존 모형 3·3,968명, 이 산출물의 세 모형 비교는 같은 새 3,914명의 보조 분석이다.

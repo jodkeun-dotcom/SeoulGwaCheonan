@@ -164,7 +164,7 @@ run_three_model_validation <- function(out_dir = "reports/three_model_validation
   comparison <- comparison[match(names(xs), comparison$model), ]; rownames(comparison) <- NULL
   comparison$stop_type <- c("not_applicable", stop_type, "not_applicable")
   comparison$drinking <- c("고위험음주", "모형에 없음", "월간음주")
-  comparison$adoption <- "팀 공동 결정 전"
+  comparison$adoption <- c("보조: 후보 확장", "보조: 후진제거 민감도", "보조: 같은 새 표본 비교 기준")
   tables <- list(model_comparison = comparison, stage_cross_review = do.call(rbind, audit),
     predictor_design_gvif = gvif, proportional_odds_diagnostic = po, restart_stability = restart,
     obesity_OR = ors, standardized_probabilities = probs, reduced_variable_tests = rw, reduced_model_OR = reduced_or)
@@ -192,6 +192,6 @@ run_three_model_validation <- function(out_dir = "reports/three_model_validation
   cat("최대 조정 GVIF\n"); print(aggregate(adjusted_GVIF ~ model, gvif, max))
   print(ors[, c("model", "contrast", "OR", "lower", "upper")])
   print(probs[, c("model", "obesity_type", "stage", "probability", "lower", "upper")])
-  cat("후진제거 결과 모형의 선택 후 p·CI는 탐색적 결과; 비유의 진단은 가정 충족 증명이 아님; 팀 최종 채택은 별도\n")
+  cat("후진제거 결과 모형의 선택 후 p·CI는 탐색적 결과; 비유의 진단은 가정 충족 증명이 아님; 주 분석은 기존 모형 3·3,968명, 이 비교는 보조 분석\n")
   invisible(list(tables = tables))
 }
