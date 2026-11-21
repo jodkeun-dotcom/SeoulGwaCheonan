@@ -1,0 +1,278 @@
+RStudio actual aggregate outputs, 2026-11-21
+Original 3968 and supplementary 3914 separately refitted; source CSV checks PASS.
+
+MAIN / 3968 / model_comparison
+         model                 form                  adjustment    n
+        모형 1        일반 비례오즈                   나이·성별 3968
+        모형 2 가족력 부분 비례오즈 + 가족력·신체활동·흡연·음주 3968
+ 모형 3 (최종) 가족력 부분 비례오즈             + 가구소득·교육 3968
+ slopes        F numerator_df denominator_df            p
+      5 73.30800            3            156 1.235999e-29
+     13 67.54821            3            148 1.417390e-27
+     19 68.44933            3            142 1.934080e-27
+
+MAIN / 3968 / added_block_wald
+      comparison         F numerator_df denominator_df            p
+ 모형 1 → 모형 2 21.926578            8            148 9.103550e-22
+ 모형 2 → 모형 3  3.914275            6            142 1.193343e-03
+
+MAIN / 3968 / obesity_odds_ratios
+      model                             coefficient   estimate        SE
+  model1_po obesity_typeBMI 비만 아님·복부비만 아님 -0.7816868 0.1227409
+  model1_po      obesity_typeBMI 비만·복부비만 아님 -0.3863459 0.1748915
+  model1_po           obesity_typeBMI 비만·복부비만  0.2965256 0.1404039
+ model2_ppo obesity_typeBMI 비만 아님·복부비만 아님 -0.7774281 0.1304355
+ model2_ppo      obesity_typeBMI 비만·복부비만 아님 -0.3957199 0.1813858
+ model2_ppo           obesity_typeBMI 비만·복부비만  0.2967095 0.1493493
+ model3_ppo obesity_typeBMI 비만 아님·복부비만 아님 -0.7845641 0.1292422
+ model3_ppo      obesity_typeBMI 비만·복부비만 아님 -0.4063602 0.1799396
+ model3_ppo           obesity_typeBMI 비만·복부비만  0.2896448 0.1496406
+        OR     lower     upper            p denominator_df      group
+ 0.4576334 0.3591068 0.5831923 2.035423e-09            156 둘 다 없음
+ 0.6795354 0.4810390 0.9599396 2.862809e-02            156 BMI 비만만
+ 1.3451769 1.0193728 1.7751122 3.628403e-02            156 둘 다 비만
+ 0.4595865 0.3551608 0.5947159 1.767358e-08            148 둘 다 없음
+ 0.6731953 0.4704054 0.9634069 3.071361e-02            148 BMI 비만만
+ 1.3454244 1.0015783 1.8073144 4.880386e-02            148 둘 다 비만
+ 0.4563186 0.3534365 0.5891487 1.103354e-08            142 둘 다 없음
+ 0.6660702 0.4667009 0.9506079 2.545039e-02            142 BMI 비만만
+ 1.3359529 0.9938525 1.7958098 5.490346e-02            142 둘 다 비만
+
+MAIN / 3968 / model3_probabilities
+      model                obesity_type         stage probability
+ model3_ppo      BMI 비만 아님·복부비만          정상   0.3751526
+ model3_ppo      BMI 비만 아님·복부비만 당뇨병 전단계   0.4051779
+ model3_ppo      BMI 비만 아님·복부비만        당뇨병   0.2196695
+ model3_ppo BMI 비만 아님·복부비만 아님          정상   0.5416785
+ model3_ppo BMI 비만 아님·복부비만 아님 당뇨병 전단계   0.3354796
+ model3_ppo BMI 비만 아님·복부비만 아님        당뇨병   0.1228420
+ model3_ppo      BMI 비만·복부비만 아님          정상   0.4603379
+ model3_ppo      BMI 비만·복부비만 아님 당뇨병 전단계   0.3752084
+ model3_ppo      BMI 비만·복부비만 아님        당뇨병   0.1644538
+ model3_ppo           BMI 비만·복부비만          정상   0.3181287
+ model3_ppo           BMI 비만·복부비만 당뇨병 전단계   0.4162895
+ model3_ppo           BMI 비만·복부비만        당뇨병   0.2655818
+          SE     lower     upper denominator_df
+ 0.026419687 0.3245428 0.4286462            142
+ 0.011530927 0.3826027 0.4281613            142
+ 0.019550481 0.1834635 0.2607390            142
+ 0.012731008 0.5164266 0.5667180            142
+ 0.010225620 0.3155760 0.3559855            142
+ 0.006042733 0.1113873 0.1352953            142
+ 0.028223357 0.4052674 0.5163940            142
+ 0.014099599 0.3477755 0.4034666            142
+ 0.017011220 0.1335202 0.2008923            142
+ 0.011758408 0.2953502 0.3418117            142
+ 0.009526161 0.3975888 0.4352343            142
+ 0.010598444 0.2451645 0.2870530            142
+                                                        CI_scope
+ coefficient delta; observed covariate/weight distribution fixed
+ coefficient delta; observed covariate/weight distribution fixed
+ coefficient delta; observed covariate/weight distribution fixed
+ coefficient delta; observed covariate/weight distribution fixed
+ coefficient delta; observed covariate/weight distribution fixed
+ coefficient delta; observed covariate/weight distribution fixed
+ coefficient delta; observed covariate/weight distribution fixed
+ coefficient delta; observed covariate/weight distribution fixed
+ coefficient delta; observed covariate/weight distribution fixed
+ coefficient delta; observed covariate/weight distribution fixed
+ coefficient delta; observed covariate/weight distribution fixed
+ coefficient delta; observed covariate/weight distribution fixed
+      group
+ 복부비만만
+ 복부비만만
+ 복부비만만
+ 둘 다 없음
+ 둘 다 없음
+ 둘 다 없음
+ BMI 비만만
+ BMI 비만만
+ BMI 비만만
+ 둘 다 비만
+ 둘 다 비만
+ 둘 다 비만
+
+SUPPLEMENT / 3914 / model_comparison
+           model    n predictors slopes design_df denominator_df
+         start19 3914         19     37       161            124
+        reduced7 3914          7     15       161            146
+ original_model3 3914          9     19       161            142
+ iterations warnings min_cov_eigen min_probability max_probability
+          6        0  2.038820e-07     0.007174331       0.9308396
+          6        0  3.058445e-07     0.010512173       0.9029981
+          6        0  2.676568e-07     0.011560787       0.8943455
+ rowsum_error prediction_builtin_error numerical_checks_pass
+ 2.220446e-16             8.171241e-14                  TRUE
+ 2.220446e-16             1.876277e-13                  TRUE
+ 2.220446e-16             1.866285e-13                  TRUE
+ diagnostic_F diagnostic_numerator_df diagnostic_denominator_df
+     1.219886                      33                        90
+     1.009534                      11                       134
+     1.258452                      15                       126
+ diagnostic_p      stop_type    drinking                     adoption
+    0.2289571 not_applicable  고위험음주              보조: 후보 확장
+    0.4414418     normal_end 모형에 없음        보조: 후진제거 민감도
+    0.2384208 not_applicable    월간음주 보조: 같은 새 표본 비교 기준
+
+SUPPLEMENT / 3914 / obesity_OR
+           model                                contrast     log_OR
+         start19 obesity_typeBMI 비만 아님·복부비만 아님 -0.7753398
+         start19      obesity_typeBMI 비만·복부비만 아님 -0.3996193
+         start19           obesity_typeBMI 비만·복부비만  0.2894625
+        reduced7 obesity_typeBMI 비만 아님·복부비만 아님 -0.7581203
+        reduced7      obesity_typeBMI 비만·복부비만 아님 -0.3951224
+        reduced7           obesity_typeBMI 비만·복부비만  0.3091234
+ original_model3 obesity_typeBMI 비만 아님·복부비만 아님 -0.7721966
+ original_model3      obesity_typeBMI 비만·복부비만 아님 -0.4100166
+ original_model3           obesity_typeBMI 비만·복부비만  0.3087239
+        SE        OR     lower     upper denominator_df
+ 0.1311031 0.4605472 0.3552869 0.5969929            124
+ 0.1820720 0.6705753 0.4676707 0.9615124            124
+ 0.1501414 1.3357094 0.9923202 1.7979273            124
+ 0.1288439 0.4685463 0.3632150 0.6044234            146
+ 0.1844693 0.6735976 0.4678079 0.9699146            146
+ 0.1495337 1.3622304 1.0136860 1.8306180            146
+ 0.1304617 0.4619971 0.3569731 0.5979199            142
+ 0.1842743 0.6636392 0.4610301 0.9552892            142
+ 0.1508838 1.3616863 1.0105099 1.8349048            142
+
+SUPPLEMENT / 3914 / stage_cross_review
+ step recorded_decision_step max_F_abs_difference max_p_abs_difference
+    0                      1         9.237056e-14         2.775558e-15
+    1                      2         3.410605e-13         1.387779e-15
+    2                      3         3.410605e-13         3.941292e-15
+    3                      4         4.547474e-13         2.886580e-15
+    4                      5         1.477929e-12         4.218847e-15
+    5                      6         1.989520e-13         2.942091e-15
+    6                      7         9.947598e-13         2.442491e-15
+    7                      8         2.557954e-13         3.108624e-15
+    8                      9         3.126388e-13         1.387779e-15
+    9                     10         2.557954e-13         4.302114e-16
+   10                     11         6.252776e-13         8.118506e-16
+   11                     12         2.842171e-13         1.595946e-16
+   12                     13         7.105427e-13         3.157197e-16
+ cross_review_pass    n predictors slopes design_df denominator_df
+              TRUE 3914         19     37       161            124
+              TRUE 3914         18     36       161            125
+              TRUE 3914         17     35       161            126
+              TRUE 3914         16     34       161            127
+              TRUE 3914         15     33       161            128
+              TRUE 3914         14     32       161            129
+              TRUE 3914         13     26       161            135
+              TRUE 3914         12     25       161            136
+              TRUE 3914         11     22       161            139
+              TRUE 3914         10     21       161            140
+              TRUE 3914          9     20       161            141
+              TRUE 3914          8     17       161            144
+              TRUE 3914          7     15       161            146
+ iterations warnings min_cov_eigen min_probability max_probability
+          6        0  2.038820e-07     0.007174331       0.9308396
+          6        0  2.039875e-07     0.007195828       0.9306441
+          6        0  2.038148e-07     0.007297207       0.9297647
+          6        0  2.052765e-07     0.007295707       0.9298055
+          6        0  2.096437e-07     0.007549733       0.9275301
+          6        0  2.147140e-07     0.007457279       0.9284343
+          6        0  2.541259e-07     0.007594566       0.9274581
+          6        0  2.622475e-07     0.008023628       0.9236662
+          6        0  2.891021e-07     0.007818055       0.9255110
+          6        0  2.877467e-07     0.007984140       0.9241314
+          6        0  2.935613e-07     0.007588165       0.9277352
+          6        0  2.981602e-07     0.009848956       0.9082186
+          6        0  3.058445e-07     0.010512173       0.9029981
+ rowsum_error prediction_builtin_error numerical_checks_pass
+ 2.220446e-16             8.171241e-14                  TRUE
+ 2.220446e-16             3.524958e-14                  TRUE
+ 2.220446e-16             9.647838e-14                  TRUE
+ 2.220446e-16             5.173639e-14                  TRUE
+ 2.220446e-16             1.642020e-13                  TRUE
+ 2.220446e-16             4.454770e-14                  TRUE
+ 2.220446e-16             8.143486e-14                  TRUE
+ 2.220446e-16             2.276512e-13                  TRUE
+ 2.220446e-16             1.250111e-13                  TRUE
+ 2.220446e-16             1.486589e-13                  TRUE
+ 2.220446e-16             2.507716e-14                  TRUE
+ 2.220446e-16             7.660539e-14                  TRUE
+ 2.220446e-16             1.876277e-13                  TRUE
+
+SUPPLEMENT / 3914 / predictor_design_gvif
+           model     variable Df     GVIF adjusted_GVIF
+         start19 obesity_type  3 1.140991      1.022226
+         start19          age  1 2.192702      1.480777
+         start19          sex  1 2.209474      1.486430
+         start19      ho_incm  3 1.691983      1.091606
+         start19          edu  3 2.281630      1.147381
+         start19        marri  3 2.174547      1.138225
+         start19        alone  1 1.617877      1.271958
+         start19         occp  6 2.348142      1.073727
+         start19         town  1 1.156357      1.075340
+         start19      allownc  1 1.133775      1.064789
+         start19        dm_fh  2 1.046104      1.011332
+         start19         smk3  2 2.074468      1.200126
+         start19      dr_high  1 1.158223      1.076208
+         start19   pa_aerobic  1 1.108495      1.052851
+         start19    pa_muscle  1 1.112245      1.054630
+         start19    sit_hours  1 1.175926      1.084401
+         start19        sleep  2 1.084898      1.020580
+         start19    mh_stress  1 1.145088      1.070088
+         start19        phq10  1 1.104316      1.050864
+        reduced7 obesity_type  3 1.100372      1.016069
+        reduced7          age  1 1.670818      1.292601
+        reduced7          sex  1 1.943935      1.394251
+        reduced7          edu  3 1.710104      1.093546
+        reduced7        dm_fh  2 1.025778      1.006383
+        reduced7         smk3  2 1.910485      1.175671
+        reduced7    pa_muscle  1 1.053982      1.026636
+ original_model3 obesity_type  3 1.098222      1.015738
+ original_model3          age  1 1.777354      1.333174
+ original_model3          sex  1 1.957963      1.399272
+ original_model3        dm_fh  2 1.027620      1.006835
+ original_model3   pa_aerobic  1 1.039980      1.019794
+ original_model3         smk3  2 1.938100      1.179897
+ original_model3     dr_month  1 1.186213      1.089134
+ original_model3      ho_incm  3 1.333507      1.049138
+ original_model3          edu  3 1.871711      1.110128
+                                                                     scope
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+ weighted predictor design correlation; descriptive, no automatic deletion
+
+SUPPLEMENT / 3914 / restart_stability
+           model   start max_coef_difference pass
+         start19      PO        7.232640e-07 TRUE
+         start19 PO_half        5.400151e-07 TRUE
+        reduced7      PO        2.602342e-07 TRUE
+        reduced7 PO_half        1.785147e-07 TRUE
+ original_model3      PO        3.210746e-07 TRUE
+ original_model3 PO_half        2.474114e-07 TRUE
