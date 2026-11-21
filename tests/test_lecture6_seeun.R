@@ -21,6 +21,9 @@ local({
   }
   # 기울기 수·분모 df: 비례오즈 17(144), 부분 비례오즈 19(142), 다항 34(127)
   stopifnot(161 - 17 == 144, 161 - 19 == 142, 161 - 34 == 127, has("| 17(비례오즈) / **19(가족력만 경계별, 주 분석)** | 34 |"))
+  # "두 배"는 일반 비례오즈 17개 기준일 때만 맞다(주 분석은 19개): 그런 줄에는 반드시 17을 함께 적는다.
+  twice <- grep("두 배", strsplit(doc, "\n")[[1]], value = TRUE, fixed = TRUE)
+  stopifnot(all(grepl("17", twice, fixed = TRUE)))
 
   # 5절 교차 확인: 통일된 표현이 각 문서에 있는지(복부비만만 있음 = 복부비만 단독군)
   rdoc <- function(p) paste(readLines(p, encoding = "UTF-8"), collapse = "\n")
